@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  AlertTriangle,
   Bookmark,
   Check,
   CheckCircle2,
@@ -33,6 +34,7 @@ type ComponentOption = {
   tdp: number;
   ramType: string;
   estimated: boolean;
+  needsBiosCheck?: boolean;
   year?: number;
   vram?: string;
 };
@@ -65,6 +67,7 @@ const componentOptions: Record<ComponentKind, ComponentOption[]> = {
     tdp: item.tdp,
     ramType: item.ramType,
     estimated: item.estimated,
+    needsBiosCheck: item.needsBiosCheck,
   })),
   gpu: gpuParts.map((item) => ({
     id: item.id,
@@ -106,6 +109,9 @@ const defaultSelection: SelectedComponents = {
 
 const formatPrice = (price: number): string => `${new Intl.NumberFormat('uk-UA').format(price)} ₴`;
 
+const getPcieGeneration = (pcie: string): number =>
+  Number(pcie.match(/PCIe\s+(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+
 const getComponent = (kind: ComponentKind, id: string): ComponentOption =>
   componentOptions[kind].find((option: ComponentOption) => option.id === id) ?? componentOptions[kind][0];
 
@@ -138,7 +144,6 @@ function App() {
   const memoryCompatible = selectedItems.cpu.ramType === 'DDR4/DDR5'
     ? selectedItems.motherboard.ramType === 'DDR4' || selectedItems.motherboard.ramType === 'DDR5' || selectedItems.motherboard.ramType === 'DDR4/DDR5'
     : selectedItems.cpu.ramType === selectedItems.motherboard.ramType;
-  const pcieCompatible = true;
   const isCompatible = socketCompatible && memoryCompatible;
 
   const navigate = (nextScreen: Screen): void => {
@@ -177,7 +182,7 @@ function App() {
       <main>
         {screen === 'home' && <HomePage onStart={() => navigate('picker')} />}
         {screen === 'picker' && <PickerPage selected={selected} onChange={updateSelection} onContinue={() => navigate('result')} onBack={() => navigate('home')} onReset={resetSelection} />}
-        {screen === 'result' && <ResultPage selectedItems={selectedItems} total={total} isCompatible={isCompatible} checks={{ socketCompatible, memoryCompatible, pcieCompatible }} savedNotice={savedNotice} onBack={() => navigate('picker')} onSave={saveBuild} />}
+        {screen === 'result' && <ResultPage selectedItems={selectedItems} total={total} isCompatible={isCompatible} checks={{ socketCompatible, memoryCompatible }} savedNotice={savedNotice} onBack={() => navigate('picker')} onSave={saveBuild} />}
         {screen === 'saved' && <SavedPage savedBuild={savedBuild} isCompatible={isCompatible} onOpen={openSavedBuild} onNew={() => { resetSelection(); navigate('picker'); }} />}
       </main>
       <Footer />
@@ -303,17 +308,87 @@ function ComponentCard({ kind, selectedId, choices, onChange }: ComponentCardPro
   );
 }
 
-type ResultPageProps = { selectedItems: Record<ComponentKind, ComponentOption>; total: number; isCompatible: boolean; checks: { socketCompatible: boolean; memoryCompatible: boolean; pcieCompatible: boolean }; savedNotice: boolean; onBack: () => void; onSave: () => void };
+type ResultPageProps = { selectedItems: Record<ComponentKind, ComponentOption>; total: number; isCompatible: boolean; checks: { socketCompatible: boolean; memoryCompatible: boolean }; savedNotice: boolean; onBack: () => void; onSave: () => void };
 function ResultPage({ selectedItems, total, isCompatible, checks, savedNotice, onBack, onSave }: ResultPageProps) {
-  const estimatedTdp = selectedItems.cpu.tdp + selectedItems.gpu.tdp + 150;
-  const recommendedPsu = estimatedTdp <= 500 ? 550 : estimatedTdp <= 650 ? 650 : estimatedTdp <= 850 ? 850 : 1000;
+  const cpuGpuTdp = selectedItems.cpu.tdp + selectedItems.gpu.tdp;
+  const recommendedPsu = Math.max(550, Math.ceil((cpuGpuTdp * 1.3 + 150) / 50) * 50);
+  const pcieMismatch = selectedItems.gpu.pcie !== selectedItems.motherboard.pcie;
+  const biosWarning = isCompatible && selectedItems.cpu.needsBiosCheck === true;
+  const hasWarning = biosWarning || pcieMismatch;
+  const notices: { tone: 'critical' | 'warning' | 'success'; title: string; message: string }[] = [];
+
+  if (!checks.socketCompatible) {
+    notices.push({
+      tone: 'critical',
+      title: 'Несумісний сокет',
+      message: `У процесора сокет ${selectedItems.cpu.socket}, а в плати — ${selectedItems.motherboard.socket}. Процесор фізично не встановиться. Замініть процесор або плату на модель з відповідним сокетом.`,
+    });
+  }
+  if (!checks.memoryCompatible) {
+    notices.push({
+      tone: 'critical',
+      title: 'Несумісна оперативна пам’ять',
+      message: `Процесор працює з ${selectedItems.cpu.ramType}, а плата підтримує ${selectedItems.motherboard.ramType}. Через різний стандарт пам’яті збірка не запрацює.`,
+    });
+  }
+  if (biosWarning) {
+    notices.push({
+      tone: 'warning',
+      title: 'Перевірте версію BIOS',
+      message: `Сокет і пам’ять сумісні, але для процесора ${selectedItems.cpu.shortName} на деяких версіях BIOS плати ${selectedItems.motherboard.shortName} може знадобитися оновлення. Перевірте список підтримки процесорів виробника плати.`,
+    });
+  }
+  if (pcieMismatch) {
+    const sharedGeneration = Math.min(
+      getPcieGeneration(selectedItems.gpu.pcie),
+      getPcieGeneration(selectedItems.motherboard.pcie),
+    );
+    notices.push({
+      tone: 'warning',
+      title: 'Різні версії PCIe',
+      message: `Відеокарта ${selectedItems.gpu.pcie}, плата ${selectedItems.motherboard.pcie}. Вони сумісні: з’єднання працюватиме на PCIe ${sharedGeneration.toFixed(1)}. Можлива невелика втрата продуктивності, особливо у бюджетних карт із вузькою шиною.`,
+    });
+  }
+  if (notices.length === 0) {
+    notices.push({
+      tone: 'success',
+      title: 'Усе сумісно',
+      message: 'Процесор, пам’ять і відеокарта відповідають характеристикам материнської плати.',
+    });
+  }
+
   return (
     <div className="page inner-page">
       <section className="content-width page-intro result-page-intro"><span className="blue-pill">КРОК 02 / 02</span><h1>Результат порівняння</h1><p>Характеристики, сумісність і орієнтовна вартість деталей.</p></section>
       <div className="content-width result-layout">
         <div>
           <section className="comparison-card"><h2>Порівняння деталей</h2><div className="table-head"><span>Тип</span><span>Модель і характеристики</span><span>Ціна</span></div><ComparisonRow label="CPU" value={selectedItems.cpu.shortName} detail={`${selectedItems.cpu.socket} · ${selectedItems.cpu.detail}`} price={selectedItems.cpu.price} /><ComparisonRow label="GPU" value={selectedItems.gpu.shortName} detail={`${selectedItems.gpu.pcie} · ${selectedItems.gpu.memory} · TDP ${selectedItems.gpu.tdp} Вт`} price={selectedItems.gpu.price} /><ComparisonRow label="Плата" value={selectedItems.motherboard.shortName} detail={`${selectedItems.motherboard.socket} · ${selectedItems.motherboard.memory} · ${selectedItems.motherboard.pcie}`} price={selectedItems.motherboard.price} /></section>
-          <section className="compatibility-card"><div className="compatibility-heading"><h2>Сумісність</h2><span className={isCompatible ? 'status-good' : 'status-bad'}>{isCompatible ? <Check size={15} /> : null}{isCompatible ? 'Сумісно' : 'Потрібна увага'}</span></div><div className="compatibility-items"><CheckItem label={`Сокет · ${selectedItems.cpu.socket}`} good={checks.socketCompatible} /><CheckItem label={`Пам’ять · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={checks.memoryCompatible} /><CheckItem label={`PCIe · ${selectedItems.gpu.pcie} ↔ ${selectedItems.motherboard.pcie}`} good={checks.pcieCompatible} /><CheckItem label={`Блок живлення · від ${recommendedPsu} Вт`} good={true} /></div><p>PCIe сумісний у зворотному напрямку; це порівняння не блокує збірку. Для CPU перевірте актуальність BIOS у конкретної моделі плати.</p></section>
+          <section className="compatibility-card">
+            <div className="compatibility-heading">
+              <h2>Сумісність</h2>
+              <span className={!isCompatible ? 'status-bad' : hasWarning ? 'status-warning' : 'status-good'}>
+                {!isCompatible ? <X size={15} /> : hasWarning ? <AlertTriangle size={15} /> : <Check size={15} />}
+                {!isCompatible ? 'Несумісно' : hasWarning ? 'Попередження' : 'Сумісно'}
+              </span>
+            </div>
+            <div className="compatibility-items">
+              <CheckItem label={`Сокет · ${selectedItems.cpu.socket}`} good={checks.socketCompatible} />
+              <CheckItem label={`Пам’ять · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={checks.memoryCompatible} />
+              <CheckItem label={`PCIe · ${selectedItems.gpu.pcie} ↔ ${selectedItems.motherboard.pcie}`} good />
+              <CheckItem label={`CPU + GPU · ${cpuGpuTdp} Вт TDP`} good />
+            </div>
+            <div className="compatibility-notices" aria-live="polite">
+              {notices.map((notice) => (
+                <article className={`compatibility-notice ${notice.tone}`} key={notice.title}>
+                  <span className="compatibility-notice-icon">
+                    {notice.tone === 'critical' ? <X size={16} /> : notice.tone === 'warning' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
+                  </span>
+                  <div><strong>{notice.title}</strong><span>{notice.message}</span></div>
+                </article>
+              ))}
+            </div>
+            <p className="power-summary">Для цієї збірки рекомендовано блок живлення від {recommendedPsu} Вт. Розрахунок орієнтовний і враховує запас для інших компонентів.</p>
+          </section>
           <button className="outline-button" onClick={onBack}><ArrowLeft size={17} /> Змінити комплектуючі</button>
         </div>
         <aside className="budget-card"><span>Орієнтовна вартість</span><strong>{formatPrice(total)}</strong><p>3 комплектуючі · ціни наведено як приклад</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> Зберегти збірку</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> Збірку збережено в браузері</div>}</aside>
@@ -328,7 +403,7 @@ function ComparisonRow({ label, value, detail, price }: ComparisonRowProps) {
 }
 
 function CheckItem({ label, good }: { label: string; good: boolean }) {
-  return <span className={good ? 'check-chip' : 'check-chip bad'}><Check size={14} /> {label}</span>;
+  return <span className={good ? 'check-chip' : 'check-chip bad'}>{good ? <Check size={14} /> : <X size={14} />} {label}</span>;
 }
 
 type SavedPageProps = { savedBuild: SavedBuild | null; isCompatible: boolean; onOpen: () => void; onNew: () => void };

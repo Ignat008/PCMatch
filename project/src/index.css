@@ -22,6 +22,10 @@
   --green: #137652;
   --green-soft: #e1f4eb;
   --red: #ae4c4c;
+  --red-soft: #fbe8e8;
+  --yellow: #806000;
+  --yellow-soft: #fff5d6;
+  --yellow-line: #f0dfaa;
 }
 
 * { box-sizing: border-box; }
@@ -82,3 +86,15 @@ h1, h2 { letter-spacing: -.055em; line-height: 1.06; }
 @media (max-width: 375px) {
   .content-width { width: calc(100% - 28px); }.brand-name { font-size: 20px; }.hero-section { padding-top: 39px; }.hardware-visual { height: 270px; }.toolbar { flex-direction: column; }.filter-select, .compatibility-toggle { width: 100%; min-height: 46px; }.component-card-bottom { align-items: stretch; flex-direction: column; }.change-select { width: 100%; }.budget-card > strong { font-size: 34px; }.comparison-row { padding: 12px 13px; }.comparison-row .row-type { flex-basis: 45px; }.comparison-row .row-price { flex-basis: 68px; }.comparison-card h2 { padding-left: 13px; }.table-head { padding-left: 13px; padding-right: 13px; }.compatibility-card { padding-left: 13px; padding-right: 13px; }.build-title h2 { font-size: 18px; }.build-card-footer > strong { font-size: 28px; }
 }
+
+.status-warning { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; color: var(--yellow); background: var(--yellow-soft); font-size: 13px; font-weight: 700; }
+.compatibility-notices { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.compatibility-notice { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+.compatibility-notice > div { min-width: 0; }
+.compatibility-notice strong, .compatibility-notice div span { display: block; overflow-wrap: anywhere; }
+.compatibility-notice strong { margin-bottom: 2px; font-size: 13px; }
+.compatibility-notice-icon { display: inline-flex; flex: 0 0 auto; margin-top: 1px; }
+.compatibility-notice.critical { color: var(--red); background: var(--red-soft); border-color: #efcaca; }
+.compatibility-notice.warning { color: var(--yellow); background: var(--yellow-soft); border-color: var(--yellow-line); }
+.compatibility-notice.success { color: var(--green); background: var(--green-soft); border-color: #c4e7d4; }
+.compatibility-card .power-summary { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
