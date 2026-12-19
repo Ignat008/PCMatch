@@ -35,8 +35,32 @@ type ComponentOption = {
   ramType: string;
   estimated: boolean;
   needsBiosCheck?: boolean;
+  cores?: string;
   year?: number;
   vram?: string;
+};
+
+type CompatibilitySeverity = 'error' | 'warning' | 'info' | 'success';
+
+type CompatibilityNotice = {
+  id: string;
+  severity: CompatibilitySeverity;
+  title: string;
+  summary: string;
+  what: string;
+  why: string;
+  impact: string;
+  fix: string;
+};
+
+type CompatibilityResult = {
+  socketCompatible: boolean;
+  memoryCompatible: boolean;
+  isCompatible: boolean;
+  status: 'error' | 'warning' | 'success';
+  cpuGpuTdp: number;
+  recommendedPsu: number;
+  notices: CompatibilityNotice[];
 };
 
 type SelectedComponents = Record<ComponentKind, string>;
@@ -68,6 +92,7 @@ const componentOptions: Record<ComponentKind, ComponentOption[]> = {
     ramType: item.ramType,
     estimated: item.estimated,
     needsBiosCheck: item.needsBiosCheck,
+    cores: item.cores,
   })),
   gpu: gpuParts.map((item) => ({
     id: item.id,
@@ -115,6 +140,135 @@ const getPcieGeneration = (pcie: string): number =>
 const getComponent = (kind: ComponentKind, id: string): ComponentOption =>
   componentOptions[kind].find((option: ComponentOption) => option.id === id) ?? componentOptions[kind][0];
 
+function checkCompatibility(cpu: ComponentOption, gpu: ComponentOption, mobo: ComponentOption): CompatibilityResult {
+  const socketCompatible = cpu.socket === mobo.socket;
+  const memoryCompatible = cpu.ramType === 'DDR4/DDR5'
+    ? ['DDR4', 'DDR5', 'DDR4/DDR5'].includes(mobo.ramType)
+    : cpu.ramType === mobo.ramType;
+  const isCompatible = socketCompatible && memoryCompatible;
+  const cpuGpuTdp = cpu.tdp + gpu.tdp;
+  const recommendedPsu = Math.max(550, Math.ceil((cpuGpuTdp * 1.3 + 150) / 50) * 50);
+  const notices: CompatibilityNotice[] = [];
+
+  if (!socketCompatible) {
+    notices.push({
+      id: 'socket',
+      severity: 'error',
+      title: 'Несумісний сокет процесора й плати',
+      summary: `${cpu.name} (${cpu.socket}) не підходить до ${mobo.name} (${mobo.socket}).`,
+      what: `Процесор ${cpu.name} має сокет ${cpu.socket}, а материнська плата ${mobo.name} — ${mobo.socket}.`,
+      why: 'У різних сокетів відрізняються кількість і розташування контактів та конструкція роз’єму. Це не просто різні назви: контакти процесора мають точно збігатися з контактами плати.',
+      impact: 'Процесор фізично не встановиться. Якщо силоміць втиснути його, можна погнути контакти або пошкодити процесор і плату.',
+      fix: `Оберіть материнську плату із сокетом ${cpu.socket} або замініть процесор на модель, сумісну із сокетом ${mobo.socket}. Не намагайтеся встановлювати процесор силою.`,
+    });
+  }
+
+  if (!memoryCompatible) {
+    notices.push({
+      id: 'memory',
+      severity: 'error',
+      title: 'Несумісний стандарт оперативної пам’яті',
+      summary: `Процесорна платформа: ${cpu.ramType}; слоти ${mobo.name}: ${mobo.ramType}.`,
+      what: `Для процесора ${cpu.name} вказано стандарт ${cpu.ramType}, а материнська плата ${mobo.name} має слоти ${mobo.ramType}.`,
+      why: 'DDR4 і DDR5 відрізняються напругою живлення, електричною схемою та розташуванням ключа (вирізу) на модулі. Плата має слоти й контролер лише для свого стандарту.',
+      impact: 'Модуль іншого стандарту не стане у слот належним чином; навіть за спроби силового встановлення збірка не запуститься, а слот або модуль можна пошкодити.',
+      fix: `Замініть плату на модель із підтримкою ${cpu.ramType}. Перед купівлею перевірте саме тип слотів пам’яті в характеристиках плати — DDR4 та DDR5 не взаємозамінні.`,
+    });
+  }
+
+  const gpuPcieGeneration = getPcieGeneration(gpu.pcie);
+  const moboPcieGeneration = getPcieGeneration(mobo.pcie);
+  if (gpuPcieGeneration > 0 && moboPcieGeneration > 0 && gpuPcieGeneration !== moboPcieGeneration) {
+    const negotiatedGeneration = Math.min(gpuPcieGeneration, moboPcieGeneration);
+    const boardLimitsLink = moboPcieGeneration < gpuPcieGeneration;
+    notices.push({
+      id: 'pcie',
+      severity: 'warning',
+      title: 'Різні версії PCIe',
+      summary: `${gpu.name}: ${gpu.pcie}; ${mobo.name}: ${mobo.pcie}.`,
+      what: `Відеокарта ${gpu.name} підтримує ${gpu.pcie}, а слот на платі ${mobo.name} — ${mobo.pcie}.`,
+      why: `PCIe має зворотну сумісність: відеокарта та слот узгодять спільну версію ${negotiatedGeneration.toFixed(1)}. ${boardLimitsLink ? 'У цьому випадку старіша версія слота плати зменшує доступну пропускну здатність.' : 'У цьому випадку швидкість обмежена версією PCIe самої відеокарти.'}`,
+      impact: `${boardLimitsLink ? 'Карта працюватиме, але у вимогливих сценаріях можлива невелика втрата FPS.' : 'Різниця поколінь не створює проблеми: карта працюватиме на своїй версії PCIe.'} Ефект може бути помітнішим у відеокарт із лініями x4/x8 або коли через малий обсяг VRAM дані частіше передаються через PCIe; ширина лінка цієї моделі в каталозі не вказана.`,
+      fix: boardLimitsLink
+        ? `Збірку можна залишити без змін. Якщо потрібна максимальна пропускна здатність, перевірте в характеристиках плати слот для відеокарти ${mobo.pcie}; заміну плати розглядайте лише якщо тести показують відчутну втрату.`
+        : 'Нічого замінювати не потрібно: старіша версія відеокарти нормально працюватиме в новішому PCIe-слоті.',
+    });
+  }
+
+  if (isCompatible && cpu.needsBiosCheck) {
+    notices.push({
+      id: 'bios',
+      severity: 'warning',
+      title: 'Перевірте підтримку процесора у BIOS',
+      summary: `Для ${cpu.name} потрібна перевірка версії BIOS на платі ${mobo.name}.`,
+      what: `Сокет і тип пам’яті сумісні, але процесор ${cpu.name} позначений у каталозі прапорцем needsBiosCheck. Точна версія BIOS плати ${mobo.name} тут не задана.`,
+      why: 'BIOS ініціалізує процесор під час запуску. Якщо встановлена прошивка старша за підтримку цієї моделі CPU, плата може не розпізнати його, хоча сокет і пам’ять підходять.',
+      impact: 'Комп’ютер може не пройти початковий запуск (POST): вентилятори іноді обертаються, але зображення на екрані немає. Це ризик, а не підтвердження, що саме ця плата потребує оновлення.',
+      fix: `До купівлі попросіть продавця підтвердити, що плата ${mobo.name} має BIOS із підтримкою ${cpu.name}, або звірте CPU Support List і мінімальну версію BIOS на сайті виробника. Для оновлення без старого процесора шукайте BIOS Flashback.`,
+    });
+  }
+
+  const cpuCores = Number(cpu.cores?.match(/\d+/)?.[0] ?? 0);
+  const gpuToCpuPriceRatio = gpu.price / cpu.price;
+  const cpuToGpuPriceRatio = cpu.price / gpu.price;
+  if (gpuToCpuPriceRatio >= 3 || cpuToGpuPriceRatio >= 3) {
+    const gpuIsPricier = gpuToCpuPriceRatio >= 3;
+    const ratio = Math.round(gpuIsPricier ? gpuToCpuPriceRatio : cpuToGpuPriceRatio);
+    notices.push({
+      id: 'balance',
+      severity: 'info',
+      title: 'Перевірте баланс процесора й відеокарти',
+      summary: `${gpuIsPricier ? gpu.shortName : cpu.shortName} дорожча приблизно у ${ratio} разів за іншу деталь.`,
+      what: `Ціна CPU ${cpu.shortName} — ${formatPrice(cpu.price)}, GPU ${gpu.shortName} — ${formatPrice(gpu.price)}. У процесора ${cpu.cores ?? 'невідома кількість ядер'}. Ціна — лише приблизний індикатор класу, не результат тесту продуктивності.`,
+      why: gpuIsPricier
+        ? `Відеокарта значно дорожча за процесор${cpuCores > 0 && cpuCores <= 4 ? `, а процесор має лише ${cpuCores} ядра` : ''}. У грі з високою частотою кадрів або важкими для CPU розрахунками процесор може не встигати подавати дані відеокарті.`
+        : 'Процесор значно дорожчий за відеокарту. У більшості ігор із високою роздільністю чи якістю графіки саме відеокарта може першою досягти межі продуктивності.',
+      impact: gpuIsPricier
+        ? 'У CPU-залежних іграх можливі нижчий за очікуваний FPS і нерівномірність кадрів; у вищій роздільності обмеження може перейти до відеокарти. Без незалежних тестів саме цієї пари точний bottleneck визначити не можна.'
+        : 'У графічно важких іграх FPS може обмежувати відеокарта, а запас потужності процесора залишатиметься невикористаним. Для робочих задач результат залежить від конкретної програми.',
+      fix: gpuIsPricier
+        ? `Перевірте тести саме цієї пари для вашої роздільності та цільового FPS. Якщо підтвердиться обмеження CPU, перерозподіліть частину бюджету на процесор із більшою продуктивністю та тим самим сокетом ${cpu.socket}.`
+        : `Якщо збірка переважно для ігор, перевірте бенчмарки у вашій роздільності та розгляньте потужнішу відеокарту з підтримкою PCIe ${mobo.pcie}; якщо для CPU-важких задач, залиште конфігурацію як є.`,
+    });
+  }
+
+  notices.push({
+    id: 'power',
+    severity: 'info',
+    title: 'Потужність блока живлення',
+    summary: `TDP процесора й відеокарти: ${cpu.tdp} Вт + ${gpu.tdp} Вт = ${cpuGpuTdp} Вт. Рекомендація: БЖ від ${recommendedPsu} Вт.`,
+    what: `TDP ${cpu.name} — ${cpu.tdp} Вт, TDP ${gpu.name} — ${gpu.tdp} Вт; разом ${cpuGpuTdp} Вт. Для запасу враховано ще приблизно 150 Вт на решту системи та резерв під навантаження.`,
+    why: 'TDP — орієнтир тепловиділення, а не точна межа споживання. Під час ігор відеокарта може короткочасно брати більше енергії (power spikes), тому БЖ «впритул» має менший запас стабільності.',
+    impact: `Занадто слабкий блок живлення може вимикати ПК або спрацьовувати захистом під піковим навантаженням. Розрахунковий мінімум для цієї збірки — ${recommendedPsu} Вт.`,
+    fix: `Оберіть якісний БЖ від ${recommendedPsu} Вт і перевірте потрібні кабелі живлення відеокарти. Це орієнтовна рекомендація за TDP; точні вимоги виробника GPU та CPU мають пріоритет.`,
+  });
+
+  const hasError = notices.some((notice) => notice.severity === 'error');
+  const hasWarning = notices.some((notice) => notice.severity === 'warning');
+  if (!hasError && !hasWarning) {
+    notices.unshift({
+      id: 'compatible',
+      severity: 'success',
+      title: 'Критичних конфліктів не знайдено',
+      summary: 'Сокет і стандарт пам’яті процесора відповідають материнській платі.',
+      what: `Процесор ${cpu.name} (${cpu.socket}, ${cpu.ramType}) підходить до плати ${mobo.name} (${mobo.socket}, ${mobo.ramType}).`,
+      why: 'Сокет процесора збігається з роз’ємом плати, а стандарт пам’яті підтримується цією платформою.',
+      impact: 'За цими характеристиками процесор можна встановити в плату, а система має пройти початкову ініціалізацію.',
+      fix: 'Для цієї перевірки заміна не потрібна. Перед купівлею все одно звірте точну модель і ревізію плати зі списком підтримки виробника.',
+    });
+  }
+
+  return {
+    socketCompatible,
+    memoryCompatible,
+    isCompatible,
+    status: hasError ? 'error' : hasWarning ? 'warning' : 'success',
+    cpuGpuTdp,
+    recommendedPsu,
+    notices,
+  };
+}
+
 const readSavedBuild = (): SavedBuild | null => {
   try {
     const rawValue = window.localStorage.getItem('pcmatch-build');
@@ -140,11 +294,11 @@ function App() {
     motherboard: getComponent('motherboard', selected.motherboard),
   };
   const total = selectedItems.cpu.price + selectedItems.gpu.price + selectedItems.motherboard.price;
-  const socketCompatible = selectedItems.cpu.socket === selectedItems.motherboard.socket;
-  const memoryCompatible = selectedItems.cpu.ramType === 'DDR4/DDR5'
-    ? selectedItems.motherboard.ramType === 'DDR4' || selectedItems.motherboard.ramType === 'DDR5' || selectedItems.motherboard.ramType === 'DDR4/DDR5'
-    : selectedItems.cpu.ramType === selectedItems.motherboard.ramType;
-  const isCompatible = socketCompatible && memoryCompatible;
+  const compatibility = checkCompatibility(
+    selectedItems.cpu,
+    selectedItems.gpu,
+    selectedItems.motherboard,
+  );
 
   const navigate = (nextScreen: Screen): void => {
     setScreen(nextScreen);
@@ -182,8 +336,8 @@ function App() {
       <main>
         {screen === 'home' && <HomePage onStart={() => navigate('picker')} />}
         {screen === 'picker' && <PickerPage selected={selected} onChange={updateSelection} onContinue={() => navigate('result')} onBack={() => navigate('home')} onReset={resetSelection} />}
-        {screen === 'result' && <ResultPage selectedItems={selectedItems} total={total} isCompatible={isCompatible} checks={{ socketCompatible, memoryCompatible }} savedNotice={savedNotice} onBack={() => navigate('picker')} onSave={saveBuild} />}
-        {screen === 'saved' && <SavedPage savedBuild={savedBuild} isCompatible={isCompatible} onOpen={openSavedBuild} onNew={() => { resetSelection(); navigate('picker'); }} />}
+        {screen === 'result' && <ResultPage selectedItems={selectedItems} total={total} compatibility={compatibility} savedNotice={savedNotice} onBack={() => navigate('picker')} onSave={saveBuild} />}
+        {screen === 'saved' && <SavedPage savedBuild={savedBuild} isCompatible={compatibility.isCompatible} onOpen={openSavedBuild} onNew={() => { resetSelection(); navigate('picker'); }} />}
       </main>
       <Footer />
     </div>
@@ -308,54 +462,13 @@ function ComponentCard({ kind, selectedId, choices, onChange }: ComponentCardPro
   );
 }
 
-type ResultPageProps = { selectedItems: Record<ComponentKind, ComponentOption>; total: number; isCompatible: boolean; checks: { socketCompatible: boolean; memoryCompatible: boolean }; savedNotice: boolean; onBack: () => void; onSave: () => void };
-function ResultPage({ selectedItems, total, isCompatible, checks, savedNotice, onBack, onSave }: ResultPageProps) {
-  const cpuGpuTdp = selectedItems.cpu.tdp + selectedItems.gpu.tdp;
-  const recommendedPsu = Math.max(550, Math.ceil((cpuGpuTdp * 1.3 + 150) / 50) * 50);
-  const pcieMismatch = selectedItems.gpu.pcie !== selectedItems.motherboard.pcie;
-  const biosWarning = isCompatible && selectedItems.cpu.needsBiosCheck === true;
-  const hasWarning = biosWarning || pcieMismatch;
-  const notices: { tone: 'critical' | 'warning' | 'success'; title: string; message: string }[] = [];
-
-  if (!checks.socketCompatible) {
-    notices.push({
-      tone: 'critical',
-      title: 'Несумісний сокет',
-      message: `У процесора сокет ${selectedItems.cpu.socket}, а в плати — ${selectedItems.motherboard.socket}. Процесор фізично не встановиться. Замініть процесор або плату на модель з відповідним сокетом.`,
-    });
-  }
-  if (!checks.memoryCompatible) {
-    notices.push({
-      tone: 'critical',
-      title: 'Несумісна оперативна пам’ять',
-      message: `Процесор працює з ${selectedItems.cpu.ramType}, а плата підтримує ${selectedItems.motherboard.ramType}. Через різний стандарт пам’яті збірка не запрацює.`,
-    });
-  }
-  if (biosWarning) {
-    notices.push({
-      tone: 'warning',
-      title: 'Перевірте версію BIOS',
-      message: `Сокет і пам’ять сумісні, але для процесора ${selectedItems.cpu.shortName} на деяких версіях BIOS плати ${selectedItems.motherboard.shortName} може знадобитися оновлення. Перевірте список підтримки процесорів виробника плати.`,
-    });
-  }
-  if (pcieMismatch) {
-    const sharedGeneration = Math.min(
-      getPcieGeneration(selectedItems.gpu.pcie),
-      getPcieGeneration(selectedItems.motherboard.pcie),
-    );
-    notices.push({
-      tone: 'warning',
-      title: 'Різні версії PCIe',
-      message: `Відеокарта ${selectedItems.gpu.pcie}, плата ${selectedItems.motherboard.pcie}. Вони сумісні: з’єднання працюватиме на PCIe ${sharedGeneration.toFixed(1)}. Можлива невелика втрата продуктивності, особливо у бюджетних карт із вузькою шиною.`,
-    });
-  }
-  if (notices.length === 0) {
-    notices.push({
-      tone: 'success',
-      title: 'Усе сумісно',
-      message: 'Процесор, пам’ять і відеокарта відповідають характеристикам материнської плати.',
-    });
-  }
+type ResultPageProps = { selectedItems: Record<ComponentKind, ComponentOption>; total: number; compatibility: CompatibilityResult; savedNotice: boolean; onBack: () => void; onSave: () => void };
+function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, onSave }: ResultPageProps) {
+  const statusClass = compatibility.status === 'error'
+    ? 'status-bad'
+    : compatibility.status === 'warning'
+      ? 'status-warning'
+      : 'status-good';
 
   return (
     <div className="page inner-page">
@@ -366,34 +479,71 @@ function ResultPage({ selectedItems, total, isCompatible, checks, savedNotice, o
           <section className="compatibility-card">
             <div className="compatibility-heading">
               <h2>Сумісність</h2>
-              <span className={!isCompatible ? 'status-bad' : hasWarning ? 'status-warning' : 'status-good'}>
-                {!isCompatible ? <X size={15} /> : hasWarning ? <AlertTriangle size={15} /> : <Check size={15} />}
-                {!isCompatible ? 'Несумісно' : hasWarning ? 'Попередження' : 'Сумісно'}
+              <span className={statusClass}>
+                {compatibility.status === 'error'
+                  ? <X size={15} />
+                  : compatibility.status === 'warning'
+                    ? <AlertTriangle size={15} />
+                    : <Check size={15} />}
+                {compatibility.status === 'error'
+                  ? 'Критичний конфлікт'
+                  : compatibility.status === 'warning'
+                    ? 'Попередження'
+                    : 'Сумісно'}
               </span>
             </div>
             <div className="compatibility-items">
-              <CheckItem label={`Сокет · ${selectedItems.cpu.socket}`} good={checks.socketCompatible} />
-              <CheckItem label={`Пам’ять · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={checks.memoryCompatible} />
+              <CheckItem label={`Сокет · ${selectedItems.cpu.socket}`} good={compatibility.socketCompatible} />
+              <CheckItem label={`Пам’ять · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={compatibility.memoryCompatible} />
               <CheckItem label={`PCIe · ${selectedItems.gpu.pcie} ↔ ${selectedItems.motherboard.pcie}`} good />
-              <CheckItem label={`CPU + GPU · ${cpuGpuTdp} Вт TDP`} good />
+              <CheckItem label={`CPU + GPU · ${compatibility.cpuGpuTdp} Вт TDP`} good />
             </div>
             <div className="compatibility-notices" aria-live="polite">
-              {notices.map((notice) => (
-                <article className={`compatibility-notice ${notice.tone}`} key={notice.title}>
-                  <span className="compatibility-notice-icon">
-                    {notice.tone === 'critical' ? <X size={16} /> : notice.tone === 'warning' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
-                  </span>
-                  <div><strong>{notice.title}</strong><span>{notice.message}</span></div>
-                </article>
-              ))}
+              {compatibility.notices.map((notice) => <CompatibilityNoticeCard key={notice.id} notice={notice} />)}
             </div>
-            <p className="power-summary">Для цієї збірки рекомендовано блок живлення від {recommendedPsu} Вт. Розрахунок орієнтовний і враховує запас для інших компонентів.</p>
           </section>
           <button className="outline-button" onClick={onBack}><ArrowLeft size={17} /> Змінити комплектуючі</button>
         </div>
         <aside className="budget-card"><span>Орієнтовна вартість</span><strong>{formatPrice(total)}</strong><p>3 комплектуючі · ціни наведено як приклад</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> Зберегти збірку</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> Збірку збережено в браузері</div>}</aside>
       </div>
     </div>
+  );
+}
+
+function CompatibilityNoticeCard({ notice }: { notice: CompatibilityNotice }) {
+  const [expanded, setExpanded] = useState<boolean>(false);
+  const detailsId = `compatibility-details-${notice.id}`;
+  const Icon = notice.severity === 'error'
+    ? X
+    : notice.severity === 'warning'
+      ? AlertTriangle
+      : notice.severity === 'success'
+        ? CheckCircle2
+        : CircuitBoard;
+
+  return (
+    <article className={`compatibility-notice ${notice.severity}`}>
+      <Icon className="compatibility-notice-icon" size={18} />
+      <div className="compatibility-notice-content">
+        <strong>{notice.title}</strong>
+        <p className="compatibility-notice-summary">{notice.summary}</p>
+        <button
+          className="notice-toggle"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? 'Згорнути' : 'Показати детальний розбір'}
+        </button>
+        <div className="compatibility-notice-details" id={detailsId} hidden={!expanded}>
+          <section><h3>Що саме не так</h3><p>{notice.what}</p></section>
+          <section><h3>Чому так</h3><p>{notice.why}</p></section>
+          <section><h3>Що буде на практиці</h3><p>{notice.impact}</p></section>
+          <section><h3>Як виправити</h3><p>{notice.fix}</p></section>
+        </div>
+      </div>
+    </article>
   );
 }
 

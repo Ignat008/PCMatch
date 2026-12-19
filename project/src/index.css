@@ -26,6 +26,10 @@
   --yellow: #806000;
   --yellow-soft: #fff5d6;
   --yellow-line: #f0dfaa;
+  --compat-error: #dc2626;
+  --compat-warning: #d97706;
+  --compat-success: #16a34a;
+  --compat-info: #2563eb;
 }
 
 * { box-sizing: border-box; }
@@ -89,12 +93,18 @@ h1, h2 { letter-spacing: -.055em; line-height: 1.06; }
 
 .status-warning { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; color: var(--yellow); background: var(--yellow-soft); font-size: 13px; font-weight: 700; }
 .compatibility-notices { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
-.compatibility-notice { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 12px 13px; border: 1px solid; border-radius: 10px; font-size: 12px; line-height: 1.5; }
-.compatibility-notice > div { min-width: 0; }
-.compatibility-notice strong, .compatibility-notice div span { display: block; overflow-wrap: anywhere; }
-.compatibility-notice strong { margin-bottom: 2px; font-size: 13px; }
+.compatibility-notice { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 13px; border: 1px solid var(--line); border-left: 4px solid; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+.compatibility-notice > div { flex: 1 1 auto; min-width: 0; }
+.compatibility-notice.error { color: #7f1d1d; background: #fef2f2; border-left-color: var(--compat-error); }
+.compatibility-notice.warning { color: #78350f; background: #fffbeb; border-left-color: var(--compat-warning); }
+.compatibility-notice.success { color: #14532d; background: #f0fdf4; border-left-color: var(--compat-success); }
+.compatibility-notice.info { color: #1e3a8a; background: #eff6ff; border-left-color: var(--compat-info); }
 .compatibility-notice-icon { display: inline-flex; flex: 0 0 auto; margin-top: 1px; }
-.compatibility-notice.critical { color: var(--red); background: var(--red-soft); border-color: #efcaca; }
-.compatibility-notice.warning { color: var(--yellow); background: var(--yellow-soft); border-color: var(--yellow-line); }
-.compatibility-notice.success { color: var(--green); background: var(--green-soft); border-color: #c4e7d4; }
-.compatibility-card .power-summary { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
+.compatibility-notice-content > strong { display: block; margin-bottom: 3px; font-size: 13px; }
+.compatibility-notice .compatibility-notice-summary { margin: 0; color: inherit; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.notice-toggle { margin-top: 8px; padding: 4px 0; border: 0; background: transparent; color: inherit; font-size: 12px; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.notice-toggle:hover { opacity: .78; }
+.compatibility-notice-details { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid currentColor; }
+.compatibility-notice-details[hidden] { display: none; }
+.compatibility-notice-details h3 { margin: 0 0 3px; font-size: 12px; line-height: 1.4; letter-spacing: 0; }
+.compatibility-notice .compatibility-notice-details p { margin: 0; color: inherit; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
