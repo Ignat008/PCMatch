@@ -233,7 +233,7 @@ function HomePage({ onStart }: { onStart: () => void }) {
 }
 
 function HardwareIllustration() {
-  return <div className="hardware-visual"><img src="/image.png" alt="Деталізована схема материнської плати та відеокарти" /></div>;
+  return <div className="hardware-visual"><img src={`${import.meta.env.BASE_URL}image.png`} alt="Деталізована схема материнської плати та відеокарти" /></div>;
 }
 
 type StepProps = { number: string; title: string; text: string };
