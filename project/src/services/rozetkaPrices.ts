@@ -38,9 +38,10 @@ const readCache = (): Record<string, RozetkaPrice> => {
     const parsed = JSON.parse(raw) as Record<string, RozetkaPrice>;
     return Object.fromEntries(Object.entries(parsed).filter(([key, price]) => {
       if (!Number.isFinite(price.value) || price.value <= 0) return false;
+      if (price.source && price.source !== 'Prom.ua') return false;
       if (key.startsWith('cpu:')) return price.value >= 500 && price.value <= 150000;
-      if (key.startsWith('gpu:')) return price.value >= 1000 && price.value <= 300000;
-      if (key.startsWith('motherboard:')) return price.value >= 500 && price.value <= 50000;
+      if (key.startsWith('gpu:')) return price.value >= 5000 && price.value <= 300000;
+      if (key.startsWith('motherboard:')) return price.value >= 1000 && price.value <= 50000;
       return false;
     }));
   } catch {

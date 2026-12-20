@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,10 +17,9 @@ import {
   X,
 } from 'lucide-react';
 import { gpuParts, cpuParts, motherboardParts } from './data/parts';
+import promPrices from './data/promPrices.json';
 import {
-  fetchRozetkaModelPrice,
   getCachedRozetkaPrices,
-  type RozetkaCatalogItem,
   type RozetkaPrice,
   type RozetkaPriceResult,
 } from './services/rozetkaPrices';
@@ -152,8 +151,8 @@ const formatPriceUpdate = (value: RozetkaPrice | undefined, status: RozetkaPrice
     return `${source} · Оновлено: ${date}${offers}`;
   }
   return status.status === 'fallback'
-    ? 'Rozetka · fallback: остання ціна каталогу'
-    : 'Rozetka · очікується оновлення';
+    ? 'Prom.ua · ціна не підтверджена'
+    : 'Prom.ua · ціна не підтверджена';
 };
 
 const getPcieGeneration = (pcie: string): number =>
@@ -309,39 +308,18 @@ function App() {
   const [savedBuild, setSavedBuild] = useState<SavedBuild | null>(() => readSavedBuild());
   const [selected, setSelected] = useState<SelectedComponents>(() => readSavedBuild()?.components ?? defaultSelection);
   const [savedNotice, setSavedNotice] = useState<boolean>(false);
-  const [rozetkaPrices, setRozetkaPrices] = useState<Record<string, RozetkaPrice>>(() => getCachedRozetkaPrices());
-  const [rozetkaStatus, setRozetkaStatus] = useState<RozetkaPriceResult>({
+  const [rozetkaPrices] = useState<Record<string, RozetkaPrice>>(() => ({
+    ...promPrices,
+    ...getCachedRozetkaPrices(),
+  }));
+  const [rozetkaStatus] = useState<RozetkaPriceResult>({
     prices: getCachedRozetkaPrices(),
     status: Object.keys(getCachedRozetkaPrices()).length > 0 ? 'fallback' : 'fallback',
     message: Object.keys(getCachedRozetkaPrices()).length > 0
-      ? 'Показано останню збережену ціну.'
-      : 'Ціна з поточного каталогу. Очікується оновлення Rozetka.',
+      ? 'Ціни оновлено з Prom.ua.'
+      : 'Ціна не підтверджена на Prom.ua.',
   });
 
-  useEffect(() => {
-    let active = true;
-    const selectedItems: RozetkaCatalogItem[] = [
-      { kind: 'cpu', ...cpuParts.find((item) => item.id === selected.cpu)! },
-      { kind: 'gpu', ...gpuParts.find((item) => item.id === selected.gpu)! },
-      { kind: 'motherboard', ...motherboardParts.find((item) => item.id === selected.motherboard)! },
-    ];
-    Promise.all(selectedItems.map((item) => fetchRozetkaModelPrice(item.kind, item))).then((results) => {
-      if (!active) return;
-      const prices = results.reduce((all, result) => ({ ...all, ...result.prices }), rozetkaPrices);
-      setRozetkaPrices(prices);
-      setRozetkaStatus(results.find((result) => result.status === 'live') ?? results[0]);
-    }).catch(() => {
-      if (!active) return;
-      setRozetkaStatus({
-        prices: rozetkaPrices,
-        status: 'fallback',
-        message: 'Ціна недоступна: запит до Rozetka не вдався. Показано останню збережену ціну.',
-      });
-    });
-    return () => {
-      active = false;
-    };
-  }, [selected.cpu, selected.gpu, selected.motherboard]);
 
   const getLiveComponent = (kind: ComponentKind, id: string): ComponentOption => {
     const option = getComponent(kind, id);
@@ -638,7 +616,7 @@ function ComponentCard({ kind, selectedId, choices, rozetkaPrices, rozetkaStatus
       <span className="component-detail">{displayOption.detail}</span>
       <div className="component-card-bottom">
         <div className="component-price-block">
-          <strong className="component-price">{formatPrice(displayOption.price)}</strong>
+          <strong className="component-price">{liveOption ? formatPrice(displayOption.price) : 'Ціна не підтверджена'}</strong>
           <small className="price-update">{formatPriceUpdate(liveOption, rozetkaStatus)}</small>
         </div>
         <label className="change-select"><select aria-label={`Змінити ${componentLabels[kind]}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`Змінити ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label>

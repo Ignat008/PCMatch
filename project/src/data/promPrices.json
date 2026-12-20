@@ -1,0 +1,824 @@
+{
+  "cpu:ryzen-3600": {
+    "value": 6026,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ryzen-5500": {
+    "value": 6096,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "cpu:ryzen-5600": {
+    "value": 6675,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "cpu:ryzen-5700x": {
+    "value": 8348,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-5800x3d": {
+    "value": 22148,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:ryzen-7500f": {
+    "value": 11893,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ryzen-7600": {
+    "value": 8916,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-7700": {
+    "value": 12942,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-7800x3d": {
+    "value": 16166,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "cpu:ryzen-9600x": {
+    "value": 10118,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "cpu:ryzen-9700x": {
+    "value": 14490,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-9950x": {
+    "value": 36854,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:i5-12400f": {
+    "value": 8521,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:i5-13400f": {
+    "value": 10926,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:i5-14600k": {
+    "value": 15444,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "cpu:i5-14600kf": {
+    "value": 14540,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ryzen-5600x": {
+    "value": 8285,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ryzen-5900x": {
+    "value": 25081,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:i5-10400f": {
+    "value": 4889,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "cpu:i7-12700k": {
+    "value": 18012,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-3050": {
+    "value": 20593,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rtx-3060": {
+    "value": 17999,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rtx-5060": {
+    "value": 36324,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-5060-ti": {
+    "value": 41129,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-5070": {
+    "value": 81826,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rtx-5070-ti": {
+    "value": 90553,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-5080": {
+    "value": 139087,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "gpu:rx-7600": {
+    "value": 27137,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rx-9060xt": {
+    "value": 38815,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rx-9070": {
+    "value": 62382,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rx-9070xt": {
+    "value": 69334,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-3070-ti": {
+    "value": 29414,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "motherboard:a520m": {
+    "value": 3465,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "motherboard:b450m": {
+    "value": 4455,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "motherboard:b550m": {
+    "value": 4888,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "motherboard:b650m": {
+    "value": 5639,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "motherboard:b650": {
+    "value": 7601,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:b650e": {
+    "value": 11303,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "motherboard:b850m": {
+    "value": 8041,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:b850": {
+    "value": 8878,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:x870": {
+    "value": 18048,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:x870e": {
+    "value": 19862,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:h610m": {
+    "value": 3875,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "motherboard:b760m": {
+    "value": 5524,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "motherboard:b760": {
+    "value": 8861,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:z790": {
+    "value": 9740,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:z890": {
+    "value": 13759,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:b560m": {
+    "value": 3904,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "cpu:ryzen-7600x": {
+    "value": 8987,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-7700x": {
+    "value": 9416,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "cpu:ryzen-7900x": {
+    "value": 24651,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:ryzen-7900x3d": {
+    "value": 28124,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:ryzen-7950x": {
+    "value": 36846,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-9900x": {
+    "value": 25094,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:i3-12100f": {
+    "value": 6838,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:i5-13600k": {
+    "value": 20351,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:i7-14700k": {
+    "value": 25818,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:i9-14900k": {
+    "value": 26691,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:ultra-5-245k": {
+    "value": 11630,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "cpu:ultra-7-265k": {
+    "value": 18487,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ultra-9-285k": {
+    "value": 23366,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-2200g": {
+    "value": 2434,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-2600": {
+    "value": 5664,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "cpu:ryzen-2700x": {
+    "value": 6965,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-3100": {
+    "value": 3839,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-3300x": {
+    "value": 5227,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:ryzen-3800x": {
+    "value": 23867,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:ryzen-3950x": {
+    "value": 37507,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "cpu:ryzen-5600g": {
+    "value": 10238,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "cpu:i3-10100f": {
+    "value": 2455,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "cpu:i7-10700k": {
+    "value": 8723,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "cpu:i5-11600k": {
+    "value": 8490,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "cpu:i9-11900k": {
+    "value": 17972,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "cpu:i5-12600k": {
+    "value": 14679,
+    "updatedAt": "2026-12-20T08:23:06.143Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "gpu:gtx-1650": {
+    "value": 6779,
+    "updatedAt": "2026-12-20T08:26:02.925Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:gtx-1660-ti": {
+    "value": 15344,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rtx-2060": {
+    "value": 14177,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rtx-2080-ti": {
+    "value": 24583,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-3060-ti": {
+    "value": 27234,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rtx-3070": {
+    "value": 22538,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-3080": {
+    "value": 45329,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "gpu:rtx-3090": {
+    "value": 83608,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-4060": {
+    "value": 32999,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "gpu:rtx-4060-ti": {
+    "value": 53623,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-4070": {
+    "value": 55493,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rtx-4090": {
+    "value": 101356,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rx-5500xt": {
+    "value": 7999,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "gpu:rx-5600xt": {
+    "value": 10928,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rx-5700xt": {
+    "value": 14724,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rx-6500xt": {
+    "value": 11150,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rx-6600": {
+    "value": 26829,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rx-6600xt": {
+    "value": 31283,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rx-6700xt": {
+    "value": 35284,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rx-6800xt": {
+    "value": 26088,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rx-7900xt": {
+    "value": 47410,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rx-7900xtx": {
+    "value": 76000,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "gpu:arc-a380": {
+    "value": 17607,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:arc-a750": {
+    "value": 22947,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "gpu:arc-a770": {
+    "value": 50239,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:arc-b570": {
+    "value": 23508,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:arc-b580": {
+    "value": 35171,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:gtx-1070": {
+    "value": 7893,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:gtx-1080-ti": {
+    "value": 13707,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-2060-super": {
+    "value": 37361,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rtx-3080-ti": {
+    "value": 41357,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "gpu:rtx-4080": {
+    "value": 76999,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rx-550": {
+    "value": 5984,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "gpu:rx-580": {
+    "value": 7062,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rx-590": {
+    "value": 7099,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rx-6800": {
+    "value": 33871,
+    "updatedAt": "2026-12-20T08:26:02.926Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "motherboard:b550-atx": {
+    "value": 6137,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "motherboard:x570": {
+    "value": 14428,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "motherboard:x670": {
+    "value": 11239,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 7
+  },
+  "motherboard:x670e": {
+    "value": 18238,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "motherboard:b660m": {
+    "value": 9291,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "motherboard:z690": {
+    "value": 11232,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "motherboard:z790m": {
+    "value": 9312,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "motherboard:b860m": {
+    "value": 8076,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "motherboard:a320m": {
+    "value": 2499,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "motherboard:x370": {
+    "value": 4300,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "motherboard:h570": {
+    "value": 14000,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "motherboard:z590": {
+    "value": 11224,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "motherboard:z790e": {
+    "value": 11271,
+    "updatedAt": "2026-12-20T08:27:49.044Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "motherboard:x870m": {
+    "value": 17558,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "motherboard:h510m": {
+    "value": 3338,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "motherboard:b560": {
+    "value": 3000,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "motherboard:h470m": {
+    "value": 4245,
+    "updatedAt": "2026-12-20T08:29:03.512Z",
+    "source": "Prom.ua",
+    "count": 3
+  },
+  "gpu:rtx-2070-super": {
+    "value": 47797,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:rtx-4070-super": {
+    "value": 91951,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rtx-4080-super": {
+    "value": 126670,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 6
+  },
+  "gpu:rx-7700xt": {
+    "value": 100942,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "gpu:rx-7800xt": {
+    "value": 167659,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 2
+  },
+  "gpu:gtx-1060-6gb": {
+    "value": 13430,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 5
+  },
+  "gpu:rtx-2080-super": {
+    "value": 41104,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 8
+  },
+  "gpu:rtx-4060-ti-16gb": {
+    "value": 68671,
+    "updatedAt": "2026-12-20T08:30:26.941Z",
+    "source": "Prom.ua",
+    "count": 4
+  },
+  "motherboard:b450": {
+    "value": 6150,
+    "updatedAt": "2026-12-20T08:30:43.500Z",
+    "source": "Prom.ua",
+    "count": 1
+  },
+  "gpu:rx-6750xt": {
+    "value": 20125,
+    "updatedAt": "2026-12-20T08:30:00.000Z",
+    "source": "Prom.ua",
+    "count": 9
+  }
+}
