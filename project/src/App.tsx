@@ -10,16 +10,22 @@ import {
   CircuitBoard,
   Cpu,
   FileCheck2,
+  Fan,
+  HardDrive,
   Layers3,
   Menu,
   Monitor,
+  Package,
+  MemoryStick,
   Search,
   X,
+  Zap,
 } from 'lucide-react';
-import { gpuParts, cpuParts, motherboardParts } from './data/parts';
+import { gpuParts, cpuParts, motherboardParts, ramParts, storageParts, psuParts, caseParts, coolingParts } from './data/parts';
 
 type Screen = 'home' | 'picker' | 'result' | 'saved';
 type ComponentKind = 'cpu' | 'gpu' | 'motherboard';
+type CatalogKind = 'cpu' | 'gpu' | 'motherboard' | 'ram' | 'storage' | 'psu' | 'case' | 'cooling';
 
 type ComponentOption = {
   id: string;
@@ -124,6 +130,38 @@ const componentOptions: Record<ComponentKind, ComponentOption[]> = {
     ramType: item.ramType,
     estimated: item.estimated,
   })),
+};
+
+type CatalogOption = {
+  id: string;
+  name: string;
+  shortName: string;
+  brand: string;
+  detail: string;
+  price: number;
+  estimated: boolean;
+};
+
+const catalogLabels: Record<CatalogKind, string> = {
+  cpu: 'Процесори',
+  gpu: 'Відеокарти',
+  motherboard: 'Материнські плати',
+  ram: 'Оперативна пам’ять',
+  storage: 'Накопичувачі',
+  psu: 'Блоки живлення',
+  case: 'Корпуси',
+  cooling: 'Охолодження',
+};
+
+const catalogOptions: Record<CatalogKind, CatalogOption[]> = {
+  cpu: componentOptions.cpu.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.socket} · ${item.cores}`, price: item.price, estimated: item.estimated })),
+  gpu: componentOptions.gpu.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.memory} · ${item.pcie}`, price: item.price, estimated: item.estimated })),
+  motherboard: componentOptions.motherboard.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.socket} · ${item.memory} · ${item.detail.includes('ATX') ? 'ATX' : 'microATX'}`, price: item.price, estimated: item.estimated })),
+  ram: ramParts.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.memoryType} · ${item.capacity} · ${item.speed}`, price: item.priceUah, estimated: item.estimated })),
+  storage: storageParts.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.storageType} · ${item.capacity} · ${item.interfaceType}`, price: item.priceUah, estimated: item.estimated })),
+  psu: psuParts.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.wattage} · ${item.efficiency} · ${item.modular}`, price: item.priceUah, estimated: item.estimated })),
+  case: caseParts.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.formFactor} · GPU: ${item.gpuLength} · СВО: ${item.radiatorSupport}`, price: item.priceUah, estimated: item.estimated })),
+  cooling: coolingParts.map((item) => ({ id: item.id, name: item.name, shortName: item.shortName, brand: item.brand, detail: `${item.coolingType} · ${item.socketSupport}${item.height !== '—' ? ` · ${item.height}` : ''}`, price: item.priceUah, estimated: item.estimated })),
 };
 
 const defaultSelection: SelectedComponents = {
@@ -407,7 +445,9 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
   const [socket, setSocket] = useState<string>('all');
   const [brand, setBrand] = useState<string>('all');
   const [compatibleOnly, setCompatibleOnly] = useState<boolean>(false);
+  const [catalogCategory, setCatalogCategory] = useState<CatalogKind | 'all'>('all');
   const kinds: ComponentKind[] = ['cpu', 'gpu', 'motherboard'];
+  const catalogKinds: CatalogKind[] = ['cpu', 'gpu', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooling'];
   const selectedCpu = getComponent('cpu', selected.cpu);
   const selectedMotherboard = getComponent('motherboard', selected.motherboard);
   const filteredOptions = (kind: ComponentKind): ComponentOption[] => componentOptions[kind].filter((option) => {
@@ -422,6 +462,33 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
     return searchMatch && brandMatch && socketMatch && compatibilityMatch;
   });
   const visibleKinds = kinds.filter((kind) => filteredOptions(kind).length > 0);
+  const catalogSearch = search.trim().toLowerCase();
+  const catalogCategories = catalogKinds.filter((kind) => catalogCategory === 'all' || kind === catalogCategory);
+  const visibleCatalogCategories = catalogCategories.map((kind) => {
+    const seenIds = new Set<string>();
+    const seenNames = new Set<string>();
+    const choices = catalogOptions[kind].filter((option) => {
+      const normalizedName = option.name.trim().toLowerCase();
+      const searchMatch = !catalogSearch || `${catalogLabels[kind]} ${option.name} ${option.shortName} ${option.brand} ${option.detail}`.toLowerCase().includes(catalogSearch);
+      const brandMatch = brand === 'all' || option.brand === brand;
+      const idDuplicate = seenIds.has(option.id);
+      const nameDuplicate = seenNames.has(normalizedName);
+      seenIds.add(option.id);
+      seenNames.add(normalizedName);
+      return searchMatch && brandMatch && !idDuplicate && !nameDuplicate;
+    });
+    return { kind, choices };
+  }).filter(({ choices }) => choices.length > 0);
+  const catalogIcon = (kind: CatalogKind) => {
+    if (kind === 'cpu') return <Cpu size={20} />;
+    if (kind === 'gpu') return <Monitor size={20} />;
+    if (kind === 'motherboard') return <CircuitBoard size={20} />;
+    if (kind === 'ram') return <MemoryStick size={20} />;
+    if (kind === 'storage') return <HardDrive size={20} />;
+    if (kind === 'psu') return <Zap size={20} />;
+    if (kind === 'case') return <Package size={20} />;
+    return <Fan size={20} />;
+  };
   return (
     <div className="page inner-page">
       <section className="content-width page-intro picker-intro">
@@ -433,12 +500,35 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
         <label className="search-box"><Search size={20} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Пошук комплектуючих" /></label>
         <label className="filter-select"><select value={brand} onChange={(event) => setBrand(event.target.value)}><option value="all">Бренд: всі</option><option value="NVIDIA">NVIDIA</option><option value="AMD">AMD</option><option value="Intel">Intel</option></select><ChevronDown size={16} /></label>
         <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">Сокет: всі</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
+        <label className="filter-select catalog-filter"><select aria-label="Категорія комплектуючих" value={catalogCategory} onChange={(event) => setCatalogCategory(event.target.value as CatalogKind | 'all')}><option value="all">Категорія: всі</option>{catalogKinds.map((kind) => <option key={kind} value={kind}>{catalogLabels[kind]}</option>)}</select><ChevronDown size={16} /></label>
         <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>Лише сумісні з обраною деталлю</span></label>
       </div>
       <div className="content-width component-grid">
         {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} onChange={onChange} />)}
         {visibleKinds.length === 0 && <div className="empty-filter">За цими фільтрами комплектуючих не знайдено. Спробуйте змінити запит.</div>}
       </div>
+      <section className="content-width expanded-catalog">
+        <div className="catalog-heading"><div><span className="blue-pill">ПОВНИЙ КАТАЛОГ V2</span><h2>Додаткові комплектуючі</h2></div><span className="catalog-total">{catalogKinds.reduce((total, kind) => total + catalogOptions[kind].length, 0)} моделей</span></div>
+        {visibleCatalogCategories.length > 0 ? (
+          <div className="catalog-category-grid">
+            {visibleCatalogCategories.map(({ kind, choices }) => (
+              <article className="catalog-category" key={kind}>
+                <div className="catalog-category-heading"><span className="component-icon">{catalogIcon(kind)}</span><div><h3>{catalogLabels[kind]}</h3><span>{choices.length} моделей</span></div></div>
+                <div className="catalog-list">
+                  {choices.map((option) => (
+                    <div className="catalog-item" key={option.id}>
+                      <div><strong>{option.shortName}</strong><span>{option.detail}</span><small>{option.brand}{option.estimated ? ' · орієнтовна ціна' : ''}</small></div>
+                      <b>{formatPrice(option.price)}</b>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-filter catalog-empty">За пошуковим запитом або категорією моделей не знайдено. Очистіть фільтри та спробуйте ще раз.</div>
+        )}
+      </section>
       <div className="content-width picker-footer"><span><CheckCircle2 size={17} /> Обрано 3 з 3 деталей</span><div><button className="text-button" onClick={onReset}>Скинути</button><button className="primary-button" onClick={onContinue}>Перевірити сумісність <ArrowRight size={18} /></button></div></div>
       <button className="back-under" onClick={onBack}><ArrowLeft size={16} /> Назад</button>
     </div>

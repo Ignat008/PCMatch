@@ -109,3 +109,59 @@ export const motherboardParts = [
   { id: 'b860m', name: 'B860M', shortName: 'B860M', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', formFactor: 'microATX', pcieGen: 'PCIe 5.0', priceUah: 9800, estimated: true },
   { id: 'z890', name: 'Z890', shortName: 'Z890', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', formFactor: 'ATX', pcieGen: 'PCIe 5.0', priceUah: 16900, estimated: true }
 ];
+
+export const ramParts = [
+  { id: 'corsair-vengeance-ddr4-16', name: 'Corsair Vengeance LPX 16 ГБ DDR4-3200', shortName: 'Vengeance 16 ГБ', brand: 'Corsair', memoryType: 'DDR4', capacity: '16 ГБ', speed: '3200 МГц', priceUah: 2200, estimated: false },
+  { id: 'gskill-ripjaws-ddr4-32', name: 'G.Skill Ripjaws V 32 ГБ DDR4-3600', shortName: 'Ripjaws V 32 ГБ', brand: 'G.Skill', memoryType: 'DDR4', capacity: '32 ГБ', speed: '3600 МГц', priceUah: 3900, estimated: false },
+  { id: 'kingston-fury-ddr4-32', name: 'Kingston Fury Beast 32 ГБ DDR4-3200', shortName: 'Fury Beast 32 ГБ', brand: 'Kingston', memoryType: 'DDR4', capacity: '32 ГБ', speed: '3200 МГц', priceUah: 3600, estimated: false },
+  { id: 'corsair-vengeance-ddr5-32', name: 'Corsair Vengeance 32 ГБ DDR5-6000', shortName: 'Vengeance 32 ГБ', brand: 'Corsair', memoryType: 'DDR5', capacity: '32 ГБ', speed: '6000 МГц', priceUah: 5200, estimated: false },
+  { id: 'gskill-flare-ddr5-32', name: 'G.Skill Flare X5 32 ГБ DDR5-6000', shortName: 'Flare X5 32 ГБ', brand: 'G.Skill', memoryType: 'DDR5', capacity: '32 ГБ', speed: '6000 МГц', priceUah: 5100, estimated: false },
+  { id: 'kingston-fury-ddr5-64', name: 'Kingston Fury Beast 64 ГБ DDR5-5600', shortName: 'Fury Beast 64 ГБ', brand: 'Kingston', memoryType: 'DDR5', capacity: '64 ГБ', speed: '5600 МГц', priceUah: 8800, estimated: false },
+  { id: 'teamgroup-tcreate-ddr5-48', name: 'TeamGroup T-Create Expert 48 ГБ DDR5-6000', shortName: 'T-Create 48 ГБ', brand: 'TeamGroup', memoryType: 'DDR5', capacity: '48 ГБ', speed: '6000 МГц', priceUah: 6800, estimated: true },
+  { id: 'adata-xpg-ddr5-96', name: 'ADATA XPG Lancer 96 ГБ DDR5-5600', shortName: 'XPG Lancer 96 ГБ', brand: 'ADATA', memoryType: 'DDR5', capacity: '96 ГБ', speed: '5600 МГц', priceUah: 11900, estimated: true }
+];
+
+export const storageParts = [
+  { id: 'ssd-samsung-870', name: 'Samsung 870 EVO 1 ТБ SATA', shortName: '870 EVO 1 ТБ', brand: 'Samsung', storageType: 'SSD SATA', capacity: '1 ТБ', interfaceType: 'SATA 6 Гб/с', priceUah: 3500, estimated: false },
+  { id: 'ssd-crucial-mx500', name: 'Crucial MX500 1 ТБ SATA', shortName: 'MX500 1 ТБ', brand: 'Crucial', storageType: 'SSD SATA', capacity: '1 ТБ', interfaceType: 'SATA 6 Гб/с', priceUah: 3200, estimated: false },
+  { id: 'ssd-samsung-980', name: 'Samsung 980 1 ТБ NVMe', shortName: '980 1 ТБ', brand: 'Samsung', storageType: 'SSD NVMe', capacity: '1 ТБ', interfaceType: 'PCIe 3.0 x4', priceUah: 3900, estimated: false },
+  { id: 'ssd-kioxia-exceria', name: 'KIOXIA EXCERIA 1 ТБ NVMe', shortName: 'EXCERIA 1 ТБ', brand: 'KIOXIA', storageType: 'SSD NVMe', capacity: '1 ТБ', interfaceType: 'PCIe 3.0 x4', priceUah: 3100, estimated: false },
+  { id: 'ssd-samsung-990', name: 'Samsung 990 EVO 2 ТБ NVMe', shortName: '990 EVO 2 ТБ', brand: 'Samsung', storageType: 'SSD NVMe', capacity: '2 ТБ', interfaceType: 'PCIe 4.0 x4', priceUah: 6900, estimated: false },
+  { id: 'ssd-wd-sn850x', name: 'WD_BLACK SN850X 2 ТБ NVMe', shortName: 'SN850X 2 ТБ', brand: 'WD_BLACK', storageType: 'SSD NVMe', capacity: '2 ТБ', interfaceType: 'PCIe 4.0 x4', priceUah: 7900, estimated: false },
+  { id: 'ssd-crucial-t500', name: 'Crucial T500 2 ТБ NVMe', shortName: 'T500 2 ТБ', brand: 'Crucial', storageType: 'SSD NVMe', capacity: '2 ТБ', interfaceType: 'PCIe 4.0 x4', priceUah: 6700, estimated: false },
+  { id: 'hdd-seagate-barracuda', name: 'Seagate Barracuda 4 ТБ HDD', shortName: 'Barracuda 4 ТБ', brand: 'Seagate', storageType: 'HDD', capacity: '4 ТБ', interfaceType: 'SATA 6 Гб/с', priceUah: 3900, estimated: false },
+  { id: 'hdd-wd-blue', name: 'Western Digital Blue 4 ТБ HDD', shortName: 'WD Blue 4 ТБ', brand: 'Western Digital', storageType: 'HDD', capacity: '4 ТБ', interfaceType: 'SATA 6 Гб/с', priceUah: 4200, estimated: false }
+];
+
+export const psuParts = [
+  { id: 'psu-be-quiet-pure-power-600', name: 'be quiet! Pure Power 12 M 600W', shortName: 'Pure Power 600W', brand: 'be quiet!', wattage: '600 Вт', efficiency: '80 Plus Gold', modular: 'Повна', priceUah: 3200, estimated: false },
+  { id: 'psu-corsair-cx650', name: 'Corsair CX650 650W', shortName: 'CX650', brand: 'Corsair', wattage: '650 Вт', efficiency: '80 Plus Bronze', modular: 'Немає', priceUah: 2400, estimated: false },
+  { id: 'psu-seasonic-focus-750', name: 'Seasonic FOCUS GX-750 750W', shortName: 'FOCUS GX-750', brand: 'Seasonic', wattage: '750 Вт', efficiency: '80 Plus Gold', modular: 'Повна', priceUah: 4800, estimated: false },
+  { id: 'psu-msi-mag-850', name: 'MSI MAG A850GL 850W', shortName: 'MAG A850GL', brand: 'MSI', wattage: '850 Вт', efficiency: '80 Plus Gold', modular: 'Повна', priceUah: 5200, estimated: false },
+  { id: 'psu-corsair-rm1000x', name: 'Corsair RM1000x 1000W', shortName: 'RM1000x', brand: 'Corsair', wattage: '1000 Вт', efficiency: '80 Plus Gold', modular: 'Повна', priceUah: 7900, estimated: false },
+  { id: 'psu-asus-tuf-850', name: 'ASUS TUF Gaming 850W', shortName: 'TUF Gaming 850W', brand: 'ASUS', wattage: '850 Вт', efficiency: '80 Plus Gold', modular: 'Повна', priceUah: 6100, estimated: false },
+  { id: 'psu-superflower-leadex-1200', name: 'Super Flower Leadex VII 1200W', shortName: 'Leadex VII 1200W', brand: 'Super Flower', wattage: '1200 Вт', efficiency: '80 Plus Platinum', modular: 'Повна', priceUah: 9800, estimated: true },
+  { id: 'psu-cooler-master-550', name: 'Cooler Master MWE 550 550W', shortName: 'MWE 550', brand: 'Cooler Master', wattage: '550 Вт', efficiency: '80 Plus Bronze', modular: 'Немає', priceUah: 1900, estimated: false }
+];
+
+export const caseParts = [
+  { id: 'case-phanteks-p360', name: 'Phanteks Eclipse P360A', shortName: 'Eclipse P360A', brand: 'Phanteks', formFactor: 'Mid Tower', gpuLength: 'До 400 мм', radiatorSupport: 'До 360 мм', priceUah: 3500, estimated: false },
+  { id: 'case-cm-hyper-212', name: 'Cooler Master MasterBox TD500 Mesh', shortName: 'TD500 Mesh', brand: 'Cooler Master', formFactor: 'Mid Tower', gpuLength: 'До 410 мм', radiatorSupport: 'До 360 мм', priceUah: 4800, estimated: false },
+  { id: 'case-nzxt-h5', name: 'NZXT H5 Flow', shortName: 'H5 Flow', brand: 'NZXT', formFactor: 'Mid Tower', gpuLength: 'До 365 мм', radiatorSupport: 'До 240 мм', priceUah: 5200, estimated: false },
+  { id: 'case-lian-li-o11', name: 'Lian Li O11 Dynamic EVO', shortName: 'O11 Dynamic EVO', brand: 'Lian Li', formFactor: 'Mid Tower', gpuLength: 'До 445 мм', radiatorSupport: 'До 360 мм', priceUah: 7900, estimated: false },
+  { id: 'case-fractal-north', name: 'Fractal Design North', shortName: 'Fractal North', brand: 'Fractal', formFactor: 'Mid Tower', gpuLength: 'До 355 мм', radiatorSupport: 'До 360 мм', priceUah: 6200, estimated: false },
+  { id: 'case-bequiet-shadow', name: 'be quiet! Shadow Base 800', shortName: 'Shadow Base 800', brand: 'be quiet!', formFactor: 'Full Tower', gpuLength: 'До 472 мм', radiatorSupport: 'До 420 мм', priceUah: 6900, estimated: true },
+  { id: 'case-fractal-terra', name: 'Fractal Design Terra', shortName: 'Fractal Terra', brand: 'Fractal', formFactor: 'Mini Tower', gpuLength: 'До 322 мм', radiatorSupport: 'До 120 мм', priceUah: 6900, estimated: true },
+  { id: 'case-corsair-4000d', name: 'Corsair 4000D Airflow', shortName: '4000D Airflow', brand: 'Corsair', formFactor: 'Mid Tower', gpuLength: 'До 360 мм', radiatorSupport: 'До 360 мм', priceUah: 3900, estimated: false }
+];
+
+export const coolingParts = [
+  { id: 'cooler-deepcool-ak400', name: 'DeepCool AK400', shortName: 'AK400', brand: 'DeepCool', coolingType: 'Повітряне', socketSupport: 'Intel / AMD', height: '159 мм', priceUah: 1300, estimated: false },
+  { id: 'cooler-bequiet-pure-rock', name: 'be quiet! Pure Rock 2', shortName: 'Pure Rock 2', brand: 'be quiet!', coolingType: 'Повітряне', socketSupport: 'Intel / AMD', height: '155 мм', priceUah: 1700, estimated: false },
+  { id: 'cooler-noctua-d15', name: 'Noctua NH-D15', shortName: 'NH-D15', brand: 'Noctua', coolingType: 'Повітряне', socketSupport: 'Intel / AMD', height: '165 мм', priceUah: 4100, estimated: false },
+  { id: 'cooler-thermalright-peerkless', name: 'Thermalright Peerless Assassin 120', shortName: 'Peerless Assassin', brand: 'Thermalright', coolingType: 'Повітряне', socketSupport: 'Intel / AMD', height: '155 мм', priceUah: 1500, estimated: false },
+  { id: 'cooler-arctic-liquid-240', name: 'ARCTIC Liquid Freezer III 240', shortName: 'LF III 240', brand: 'ARCTIC', coolingType: 'СВО 240 мм', socketSupport: 'Intel / AMD', height: '—', priceUah: 3900, estimated: false },
+  { id: 'cooler-corsair-h150', name: 'Corsair iCUE H150i Elite', shortName: 'H150i Elite', brand: 'Corsair', coolingType: 'СВО 360 мм', socketSupport: 'Intel / AMD', height: '—', priceUah: 6900, estimated: false },
+  { id: 'cooler-nzxt-kraken-240', name: 'NZXT Kraken 240', shortName: 'Kraken 240', brand: 'NZXT', coolingType: 'СВО 240 мм', socketSupport: 'Intel / AMD', height: '—', priceUah: 5900, estimated: false },
+  { id: 'cooler-arctic-lf360', name: 'ARCTIC Liquid Freezer III 360', shortName: 'LF III 360', brand: 'ARCTIC', coolingType: 'СВО 360 мм', socketSupport: 'Intel / AMD', height: '—', priceUah: 4700, estimated: false }
+];
