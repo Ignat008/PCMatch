@@ -538,6 +538,12 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
   const comparedOptions = compareSelection.kind
     ? compareSelection.ids.map((id) => componentOptions[compareSelection.kind as ComponentKind].find((option) => option.id === id)).filter((option): option is ComponentOption => Boolean(option))
     : [];
+  const liveComparedOptions = compareSelection.kind
+    ? comparedOptions.map((option) => {
+        const livePrice = rozetkaPrices[`${compareSelection.kind}:${option.id}`];
+        return livePrice ? { ...option, price: livePrice.value } : option;
+      })
+    : [];
   return (
     <div className="page inner-page">
       <section className="content-width page-intro picker-intro">
@@ -561,15 +567,17 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
           <h2>Порівняння {compareSelection.kind ? componentLabels[compareSelection.kind].toLowerCase() : ''}</h2>
           {comparedOptions.length === 2 ? (() => {
             const [first, second] = comparedOptions;
+            const [liveFirst, liveSecond] = liveComparedOptions;
             const difference = formatPowerDifference(first, second, compareSelection.kind as ComponentKind);
-            const cheaper = first.price <= second.price ? first : second;
-            const valueText = difference.winner.price === cheaper.price
-              ? `Це краща потужність/оснащення за нижчу ціну (${formatPrice(difference.winner.price)}).`
+            const cheaper = liveFirst.price <= liveSecond.price ? liveFirst : liveSecond;
+            const liveWinner = liveComparedOptions.find((option) => option.id === difference.winner.id) ?? cheaper;
+            const valueText = liveWinner.id === cheaper.id
+              ? `Це краща потужність/оснащення за нижчу ціну (${formatPrice(liveWinner.price)}).`
               : `Нижча ціна — ${cheaper.shortName} (${formatPrice(cheaper.price)}); орієнтуйтеся на співвідношення ціни та потреби.`;
             return (
               <>
                 <div className="compare-grid">
-                  {comparedOptions.map((option) => (
+                  {liveComparedOptions.map((option) => (
                     <div className="compare-option" key={option.id}>
                       <strong>{option.shortName}</strong>
                       <span>{option.detail}</span>
