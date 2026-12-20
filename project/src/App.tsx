@@ -147,11 +147,13 @@ const formatPriceUpdate = (value: RozetkaPrice | undefined, status: RozetkaPrice
       month: '2-digit',
       year: 'numeric',
     });
-    return `Оновлено: ${date}`;
+    const source = value.source ?? 'Rozetka';
+    const offers = value.count ? ` · ${value.count} пропозицій` : '';
+    return `${source} · Оновлено: ${date}${offers}`;
   }
   return status.status === 'fallback'
-    ? 'Fallback: остання ціна каталогу'
-    : 'Очікується оновлення Rozetka';
+    ? 'Rozetka · fallback: остання ціна каталогу'
+    : 'Rozetka · очікується оновлення';
 };
 
 const getPcieGeneration = (pcie: string): number =>

@@ -1,6 +1,8 @@
 export type RozetkaPrice = {
   value: number;
   updatedAt: string;
+  source?: string;
+  count?: number;
 };
 
 export type RozetkaPriceResult = {
@@ -32,7 +34,15 @@ const normalize = (value: string): string =>
 const readCache = (): Record<string, RozetkaPrice> => {
   try {
     const raw = window.localStorage.getItem(CACHE_KEY);
-    return raw ? JSON.parse(raw) as Record<string, RozetkaPrice> : {};
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, RozetkaPrice>;
+    return Object.fromEntries(Object.entries(parsed).filter(([key, price]) => {
+      if (!Number.isFinite(price.value) || price.value <= 0) return false;
+      if (key.startsWith('cpu:')) return price.value >= 500 && price.value <= 150000;
+      if (key.startsWith('gpu:')) return price.value >= 1000 && price.value <= 300000;
+      if (key.startsWith('motherboard:')) return price.value >= 500 && price.value <= 50000;
+      return false;
+    }));
   } catch {
     return {};
   }
@@ -101,7 +111,12 @@ export const fetchRozetkaModelPrice = async (
     const average = Math.round(uniquePrices.reduce((sum, price) => sum + price, 0) / uniquePrices.length);
     const nextPrices = {
       ...cached,
-      [key]: { value: average, updatedAt: new Date().toISOString() },
+      [key]: {
+        value: average,
+        updatedAt: new Date().toISOString(),
+        source: 'Rozetka',
+        count: uniquePrices.length,
+      },
     };
     writeCache(nextPrices);
     return {
