@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,9 +8,11 @@ import {
   CheckCircle2,
   ChevronDown,
   CircuitBoard,
+  Cpu,
   FileCheck2,
   Layers3,
   Menu,
+  Monitor,
   Search,
   X,
 } from 'lucide-react';
@@ -430,29 +432,6 @@ function App() {
   activeLanguage = language;
   activeCurrency = currency;
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('.reveal-on-scroll').forEach((element) => element.classList.add('is-visible'));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
-    );
-    const elements = document.querySelectorAll('.reveal-on-scroll');
-    elements.forEach((element, index) => {
-      (element as HTMLElement).style.setProperty('--reveal-index', String(Math.min(index % 6, 5)));
-      observer.observe(element);
-    });
-    return () => observer.disconnect();
-  }, [screen]);
-
 
   const getLiveComponent = (kind: ComponentKind, id: string): ComponentOption => {
     const option = getComponent(kind, id);
@@ -573,7 +552,7 @@ function LogoIcon() {
 function HomePage({ onStart }: { onStart: () => void }) {
   return (
     <div className="page home-page">
-      <section className="hero-section content-width reveal-on-scroll">
+      <section className="hero-section content-width">
         <div className="hero-copy">
           <span className="blue-pill">{t('pcBuilder')}</span>
           <h1>{t('heroTitle1')}<br />{t('heroTitle2')}<br />{t('heroTitle3')}</h1>
@@ -582,7 +561,7 @@ function HomePage({ onStart }: { onStart: () => void }) {
         </div>
         <HardwareIllustration />
       </section>
-      <section className="steps-strip content-width reveal-on-scroll">
+      <section className="steps-strip content-width">
         <Step number="01" title={t('step1Title')} text={t('step1Text')} />
         <Step number="02" title={t('step2Title')} text={t('step2Text')} />
         <Step number="03" title={t('step3Title')} text={t('step3Text')} />
@@ -592,130 +571,7 @@ function HomePage({ onStart }: { onStart: () => void }) {
 }
 
 function HardwareIllustration() {
-  const illustrationRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const illustration = illustrationRef.current;
-    if (!illustration) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          illustration.classList.toggle('is-visible', entry.isIntersecting);
-          illustration.classList.toggle('is-paused', !entry.isIntersecting);
-        });
-      },
-      { threshold: 0.2 },
-    );
-
-    observer.observe(illustration);
-    return () => observer.disconnect();
-  }, []);
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (window.matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return;
-    const illustration = event.currentTarget;
-    const rect = illustration.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    illustration.style.setProperty('--hardware-x', `${x * 5}px`);
-    illustration.style.setProperty('--hardware-y', `${y * 4}px`);
-  };
-
-  const resetPointer = (event: React.PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.setProperty('--hardware-x', '0px');
-    event.currentTarget.style.setProperty('--hardware-y', '0px');
-  };
-
-  return (
-    <div
-      ref={illustrationRef}
-      className="hardware-visual is-visible"
-      role="img"
-      aria-label={activeLanguage === 'ua' ? 'Схема відеокарти та материнської плати' : 'Graphics card and motherboard schematic'}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
-    >
-      <svg className="pc-schematic" viewBox="0 0 620 430" aria-hidden="true">
-        <defs>
-          <linearGradient id="pcbFill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#111b2d" />
-            <stop offset=".62" stopColor="#09101d" />
-            <stop offset="1" stopColor="#080b12" />
-          </linearGradient>
-          <linearGradient id="cyanEdge" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#5df1c7" stopOpacity=".12" />
-            <stop offset=".5" stopColor="#79a5ff" stopOpacity=".92" />
-            <stop offset="1" stopColor="#5df1c7" stopOpacity=".12" />
-          </linearGradient>
-          <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="5" result="blur" />
-            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        <g id="pcb-board" className="pcb-board">
-          <rect x="62" y="36" width="408" height="322" rx="18" fill="url(#pcbFill)" stroke="#657da8" strokeOpacity=".42" />
-          <path className="pcb-trace trace-a" d="M92 92H176V132H218V92H332V176H410" />
-          <path className="pcb-trace trace-b" d="M86 272H150V226H244V278H360V246H438" />
-          <path className="pcb-trace trace-c" d="M145 326V292H202V246H298V196H382" />
-          <path d="M102 69H270M102 80H238" stroke="#87a8dc" strokeOpacity=".18" />
-        </g>
-        <g id="pcie-slots" className="pcie-slots">
-          <rect x="132" y="198" width="242" height="12" rx="3" fill="#0a101b" stroke="#8fa8d1" strokeOpacity=".68" />
-          <rect x="132" y="218" width="218" height="12" rx="3" fill="#0a101b" stroke="#8fa8d1" strokeOpacity=".68" />
-          <g className="slot-leds">
-            {[0, 1, 2, 3, 4].map((slot) => <circle key={slot} cx={150 + slot * 42} cy="204" r="2.2" fill="#56dfb4" />)}
-          </g>
-        </g>
-        <g id="cpu-chip" className="cpu-die" transform="translate(246 92)">
-          <rect width="116" height="116" rx="12" fill="#111827" stroke="#7f9dc9" strokeWidth="2" />
-          <rect x="18" y="18" width="80" height="80" rx="7" fill="#1a2639" stroke="#89a8df" />
-          <rect x="32" y="32" width="52" height="52" rx="4" fill="#080d16" stroke="#56e0b4" strokeOpacity=".75" />
-          <g fill="#6ee7c2" opacity=".7">
-            <circle cx="42" cy="42" r="2" /><circle cx="58" cy="42" r="2" /><circle cx="74" cy="42" r="2" />
-            <circle cx="42" cy="58" r="2" /><circle cx="58" cy="58" r="2" /><circle cx="74" cy="58" r="2" />
-            <circle cx="42" cy="74" r="2" /><circle cx="58" cy="74" r="2" /><circle cx="74" cy="74" r="2" />
-          </g>
-        </g>
-        <g id="ram-slots" className="ram-slots" transform="translate(374 74)">
-          {[0, 1, 2, 3].map((slot) => (
-            <rect key={slot} x={slot * 18} y="0" width="10" height="100" rx="2" fill="#0a101b" stroke="#7d96c1" strokeOpacity=".7" />
-          ))}
-        </g>
-        <g id="gpu-card" className="gpu-card" transform="translate(132 238)">
-          <rect width="286" height="132" rx="12" fill="#101827" stroke="#809dc9" strokeWidth="2" />
-          <rect x="18" y="18" width="250" height="96" rx="8" fill="#080d16" stroke="#536a91" />
-          <g id="gpu-fan-left" className="gpu-fan fan-left" transform="translate(82 66)">
-            <circle r="42" fill="#101827" stroke="#7892bd" strokeWidth="2" />
-            <g className="fan-blades" fill="#86a7d5" opacity=".66">
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" />
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" transform="rotate(120)" />
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" transform="rotate(240)" />
-            </g>
-            <circle r="7" fill="#56dfb4" filter="url(#cyanGlow)" />
-          </g>
-          <g id="gpu-fan-right" className="gpu-fan fan-right" transform="translate(204 66)">
-            <circle r="42" fill="#101827" stroke="#7892bd" strokeWidth="2" />
-            <g className="fan-blades" fill="#86a7d5" opacity=".66">
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" />
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" transform="rotate(120)" />
-              <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" transform="rotate(240)" />
-            </g>
-            <circle r="7" fill="#56dfb4" filter="url(#cyanGlow)" />
-          </g>
-        </g>
-        <g id="pcb-leds" className="leds">
-          <circle cx="438" cy="102" r="4" fill="#56dfb4" /><circle cx="438" cy="118" r="4" fill="#56dfb4" /><circle cx="438" cy="134" r="4" fill="#56dfb4" />
-        </g>
-        <g id="data-links" className="data-links" fill="none" stroke="#65d9bf" strokeWidth="2" strokeLinecap="round" strokeDasharray="7 9">
-          <path d="M304 162C318 176 321 204 304 238" />
-          <path d="M358 150C404 168 432 216 388 258" />
-          <path d="M304 208C256 226 226 246 210 238" />
-        </g>
-        <path className="power-rail" d="M132 372H470" stroke="url(#cyanEdge)" strokeWidth="3" />
-      </svg>
-    </div>
-  );
+  return <div className="hardware-visual"><img src={`${import.meta.env.BASE_URL}image.png`} alt="Деталізована схема материнської плати та відеокарти" /></div>;
 }
 
 type StepProps = { number: string; title: string; text: string };
@@ -769,57 +625,6 @@ const formatPowerDifference = (first: ComponentOption, second: ComponentOption, 
     winner,
   };
 };
-
-type HardwareGlyphKind = 'cpu' | 'gpu' | 'motherboard' | 'ram' | 'ssd' | 'psu' | 'case';
-
-function HardwareGlyph({ kind }: { kind: HardwareGlyphKind }) {
-  return (
-    <svg className={`hardware-glyph hardware-glyph-${kind}`} viewBox="0 0 64 64" aria-hidden="true">
-      {kind === 'cpu' && <><rect x="13" y="13" width="38" height="38" rx="7" /><rect x="22" y="22" width="20" height="20" rx="3" /><g className="glyph-pins">{[19, 25, 31, 37, 43].map((p) => <line key={p} x1={p} y1="8" x2={p} y2="13" />)}{[19, 25, 31, 37, 43].map((p) => <line key={`b${p}`} x1={p} y1="51" x2={p} y2="56" />)}</g></>}
-      {kind === 'gpu' && <><rect x="7" y="18" width="50" height="28" rx="5" /><circle cx="25" cy="32" r="9" /><circle cx="43" cy="32" r="9" /><path d="M11 24h12M11 40h12M39 23h14M39 41h14" /></>}
-      {kind === 'motherboard' && <><rect x="9" y="8" width="46" height="48" rx="4" /><rect x="18" y="16" width="16" height="16" rx="2" /><path d="M38 19h10M38 27h10M17 39h28M24 43v8M38 42v9" /></>}
-      {kind === 'ram' && <><rect x="8" y="22" width="48" height="20" rx="3" /><rect x="14" y="26" width="9" height="12" /><rect x="27" y="26" width="9" height="12" /><rect x="40" y="26" width="9" height="12" /><path d="M12 42v6M20 42v6M28 42v6M36 42v6M44 42v6M52 42v6" /></>}
-      {kind === 'ssd' && <><rect x="10" y="17" width="44" height="30" rx="5" /><path d="M17 24h30M17 30h20M17 36h26" /><circle cx="48" cy="40" r="2" /></>}
-      {kind === 'psu' && <><rect x="10" y="12" width="44" height="40" rx="5" /><circle cx="31" cy="32" r="13" /><circle cx="31" cy="32" r="7" /><path d="M31 19v26M18 32h26" /></>}
-      {kind === 'case' && <><rect x="15" y="7" width="34" height="50" rx="4" /><rect x="21" y="15" width="22" height="22" rx="3" /><circle cx="32" cy="26" r="7" /><path d="M21 44h22M25 48h14" /></>}
-    </svg>
-  );
-}
-
-function BuildSchematic({ selected, rozetkaPrices }: { selected: SelectedComponents; rozetkaPrices: Record<string, RozetkaPrice> }) {
-  const cpu = getComponent('cpu', selected.cpu);
-  const gpu = getComponent('gpu', selected.gpu);
-  const motherboard = getComponent('motherboard', selected.motherboard);
-  const slots: Array<{ kind: 'cpu' | 'gpu' | 'motherboard'; name: string }> = [
-    { kind: 'motherboard', name: motherboard.shortName },
-    { kind: 'cpu', name: cpu.shortName },
-    { kind: 'gpu', name: gpu.shortName },
-  ];
-  void rozetkaPrices;
-  return (
-    <section className="build-schematic reveal-on-scroll" aria-label={activeLanguage === 'ua' ? 'Схема поточної збірки' : 'Current build schematic'}>
-      <div className="schematic-heading">
-        <span>{activeLanguage === 'ua' ? 'Схема збірки' : 'Build schematic'}</span>
-        <span className="schematic-led"><i /> {activeLanguage === 'ua' ? 'Підключено' : 'Connected'}</span>
-      </div>
-      <div className="schematic-board">
-        {slots.map((slot, index) => (
-          <div className={`schematic-slot schematic-slot-${slot.kind}`} key={`${slot.kind}-${slot.name}`}>
-            <span className="slot-pin" />
-            <HardwareGlyph kind={slot.kind} />
-            <span className="slot-name" key={slot.name}>{slot.name}</span>
-            {index < slots.length - 1 && <span className="slot-link" aria-hidden="true" />}
-          </div>
-        ))}
-      </div>
-      <div className="schematic-types" aria-label={activeLanguage === 'ua' ? 'Типи комплектуючих' : 'Component types'}>
-        {(['ram', 'ssd', 'psu', 'case'] as const).map((kind) => (
-          <span key={kind}><HardwareGlyph kind={kind} /></span>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContinue, onBack, onReset }: PickerPageProps) {
   const [search, setSearch] = useState<string>('');
@@ -886,19 +691,18 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
     : [];
   return (
     <div className="page inner-page">
-      <section className="content-width page-intro picker-intro reveal-on-scroll">
+      <section className="content-width page-intro picker-intro">
         <span className="blue-pill">{t('pickerStep')}</span>
         <h1>{t('pickerTitle')}</h1>
         <p>{t('pickerText')}</p>
       </section>
-      <div className="content-width toolbar reveal-on-scroll">
+      <div className="content-width toolbar">
         <label className="search-box"><Search size={20} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('search')} /></label>
         <label className="filter-select"><select value={brand} onChange={(event) => setBrand(event.target.value)}><option value="all">{t('brandAll')}</option><option value="NVIDIA">NVIDIA</option><option value="AMD">AMD</option><option value="Intel">Intel</option></select><ChevronDown size={16} /></label>
         <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">{t('socketAll')}</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
         <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>{t('compatibleOnly')}</span></label>
       </div>
-      <BuildSchematic selected={selected} rozetkaPrices={rozetkaPrices} />
-      <div className="content-width component-grid reveal-on-scroll">
+      <div className="content-width component-grid">
         {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} rozetkaPrices={rozetkaPrices} rozetkaStatus={rozetkaStatus} onChange={onChange} compareIds={compareSelection.ids} onToggleCompare={toggleCompare} />)}
         {visibleKinds.length === 0 && <div className="empty-filter">{t('noMatches')}</div>}
       </div>
@@ -957,27 +761,12 @@ function ComponentCard({ kind, selectedId, choices, rozetkaPrices, rozetkaStatus
   const option = choices.find((choice) => choice.id === selectedId) ?? choices[0] ?? getComponent(kind, selectedId);
   const liveOption = rozetkaPrices[`${kind}:${option.id}`];
   const displayOption = liveOption ? { ...option, price: liveOption.value } : option;
-  const icon = <HardwareGlyph kind={kind} />;
+  const icon = kind === 'cpu' ? <Cpu size={20} /> : kind === 'gpu' ? <Monitor size={20} /> : <CircuitBoard size={20} />;
   const actionLabel = activeLanguage === 'ua'
     ? kind === 'motherboard' ? 'плату' : kind === 'cpu' ? 'CPU' : 'GPU'
     : kind === 'motherboard' ? 'motherboard' : kind === 'cpu' ? 'CPU' : 'GPU';
   return (
-    <article
-      className="component-card reveal-on-scroll"
-      onPointerMove={(event) => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const card = event.currentTarget;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        card.style.setProperty('--tilt-x', `${y * -5}deg`);
-        card.style.setProperty('--tilt-y', `${x * 5}deg`);
-      }}
-      onPointerLeave={(event) => {
-        event.currentTarget.style.setProperty('--tilt-x', '0deg');
-        event.currentTarget.style.setProperty('--tilt-y', '0deg');
-      }}
-    >
+    <article className="component-card">
       <div className="card-topline"><span className="component-icon">{icon}</span><span className="catalog-count">{choices.length} {t('inCatalog')}</span></div>
       <label className="compare-check"><input type="checkbox" checked={compareIds.includes(option.id)} onChange={() => onToggleCompare(kind, option.id)} /> {t('addCompare')}</label>
       <span className="component-type">{kind === 'motherboard' ? (activeLanguage === 'ua' ? 'ПЛАТА' : 'BOARD') : kind.toUpperCase()}</span>
@@ -986,7 +775,7 @@ function ComponentCard({ kind, selectedId, choices, rozetkaPrices, rozetkaStatus
       <span className="component-detail">{formatComponentDetail(displayOption.detail)}</span>
       <div className="component-card-bottom">
         <div className="component-price-block">
-          <strong className="component-price" key={`${option.id}-${activeCurrency}`}>{liveOption ? formatPrice(displayOption.price) : t('confirmedPrice')}</strong>
+          <strong className="component-price">{liveOption ? formatPrice(displayOption.price) : t('confirmedPrice')}</strong>
           <small className="price-update">{formatPriceUpdate(liveOption, rozetkaStatus)}</small>
         </div>
         <label className="change-select"><select aria-label={`${t('change')} ${getComponentLabel(kind)}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`${t('change')} ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label>
@@ -1005,15 +794,14 @@ function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, 
 
   return (
     <div className="page inner-page">
-      <section className="content-width page-intro result-page-intro reveal-on-scroll"><span className="blue-pill">{t('resultStep')}</span><h1>{t('resultTitle')}</h1><p>{t('resultText')}</p></section>
+      <section className="content-width page-intro result-page-intro"><span className="blue-pill">{t('resultStep')}</span><h1>{t('resultTitle')}</h1><p>{t('resultText')}</p></section>
       <div className="content-width result-layout">
         <div>
-          <section className="comparison-card reveal-on-scroll"><h2>{t('comparisonParts')}</h2><div className="table-head"><span>{t('type')}</span><span>{t('model')}</span><span>{t('price')}</span></div><ComparisonRow label="CPU" value={selectedItems.cpu.shortName} detail={`${selectedItems.cpu.socket} · ${formatComponentDetail(selectedItems.cpu.detail)}`} price={selectedItems.cpu.price} /><ComparisonRow label="GPU" value={selectedItems.gpu.shortName} detail={`${selectedItems.gpu.pcie} · ${selectedItems.gpu.memory} · TDP ${selectedItems.gpu.tdp} ${activeLanguage === 'ua' ? 'Вт' : 'W'}`} price={selectedItems.gpu.price} /><ComparisonRow label={activeLanguage === 'ua' ? 'Плата' : 'Board'} value={selectedItems.motherboard.shortName} detail={`${selectedItems.motherboard.socket} · ${selectedItems.motherboard.memory} · ${selectedItems.motherboard.pcie}`} price={selectedItems.motherboard.price} /></section>
-          <section className="compatibility-card reveal-on-scroll">
+          <section className="comparison-card"><h2>{t('comparisonParts')}</h2><div className="table-head"><span>{t('type')}</span><span>{t('model')}</span><span>{t('price')}</span></div><ComparisonRow label="CPU" value={selectedItems.cpu.shortName} detail={`${selectedItems.cpu.socket} · ${formatComponentDetail(selectedItems.cpu.detail)}`} price={selectedItems.cpu.price} /><ComparisonRow label="GPU" value={selectedItems.gpu.shortName} detail={`${selectedItems.gpu.pcie} · ${selectedItems.gpu.memory} · TDP ${selectedItems.gpu.tdp} ${activeLanguage === 'ua' ? 'Вт' : 'W'}`} price={selectedItems.gpu.price} /><ComparisonRow label={activeLanguage === 'ua' ? 'Плата' : 'Board'} value={selectedItems.motherboard.shortName} detail={`${selectedItems.motherboard.socket} · ${selectedItems.motherboard.memory} · ${selectedItems.motherboard.pcie}`} price={selectedItems.motherboard.price} /></section>
+          <section className="compatibility-card">
             <div className="compatibility-heading">
               <h2>{t('compatibility')}</h2>
               <span className={statusClass}>
-                <i className={`compatibility-led compatibility-led-${compatibility.status}`} aria-hidden="true" />
                 {compatibility.status === 'error'
                   ? <X size={15} />
                   : compatibility.status === 'warning'
@@ -1038,7 +826,7 @@ function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, 
           </section>
           <button className="outline-button" onClick={onBack}><ArrowLeft size={17} /> {t('changeParts')}</button>
         </div>
-        <aside className="budget-card reveal-on-scroll"><span>{t('estimatedCost')}</span><strong>{formatPrice(total)}</strong><p>{t('threeParts')}</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> {t('saveBuild')}</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> {t('buildSaved')}</div>}</aside>
+        <aside className="budget-card"><span>{t('estimatedCost')}</span><strong>{formatPrice(total)}</strong><p>{t('threeParts')}</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> {t('saveBuild')}</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> {t('buildSaved')}</div>}</aside>
       </div>
     </div>
   );
