@@ -49,6 +49,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .main-nav button { border: 0; border-radius: 10px; background: transparent; color: var(--slate); padding: 11px 15px; font-size: 15px; font-weight: 600; transition: color .2s ease, background .2s ease; }
 .main-nav button:hover, .main-nav button.active { color: var(--blue); background: var(--blue-soft); }
 .menu-button { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 9px; color: var(--navy); background: white; place-items: center; }
+.locale-controls { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-left: 18px; }
+.locale-switch { display: flex; min-height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #f7f9fc; }
+.locale-switch button { min-width: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--slate); font-size: 12px; font-weight: 800; }
+.locale-switch button.active { background: var(--blue); color: white; }
+.currency-switch button { min-width: 34px; }
 
 .page { min-height: calc(100vh - 187px); }
 .hero-section { display: flex; gap: 55px; align-items: center; padding-top: 72px; padding-bottom: 60px; }
@@ -88,6 +93,14 @@ h1, h2 { letter-spacing: -.055em; line-height: 1.06; }
 
 @media (max-width: 680px) {
   .content-width { width: calc(100% - 32px); }.site-header { height: 76px; }.header-inner { position: relative; }.main-nav { display: none; position: absolute; left: 0; right: 0; top: 75px; height: auto; align-items: stretch; flex-direction: column; gap: 0; padding: 8px 15px; background: white; border: 1px solid var(--line); border-top: 0; box-shadow: 0 10px 20px rgba(23,33,61,.08); }.main-nav.is-open { display: flex; }.main-nav button { width: 100%; text-align: left; border-radius: 7px; padding: 14px 12px; }.menu-button { display: grid; }.hero-section { padding-top: 47px; padding-bottom: 40px; }.hero-copy h1 { font-size: clamp(42px, 12vw, 60px); margin-top: 22px; }.hero-copy p { font-size: 15px; }.hero-copy .primary-button { width: 100%; }.hardware-visual { height: 300px; border-radius: 15px; }.steps-strip { flex-direction: column; gap: 15px; padding: 18px; }.step-item { flex: none; width: 100%; border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 15px; }.step-item:last-of-type { border-bottom: 0; padding-bottom: 0; }.inner-page { padding-top: 35px; }.page-intro h1 { font-size: clamp(39px, 11vw, 52px); }.page-intro p { font-size: 15px; }.toolbar { flex-direction: column; }.search-box, .filter-select, .compatibility-toggle { flex-basis: auto; width: 100%; }.component-grid { flex-direction: column; }.component-card { flex-basis: auto; width: 100%; min-width: 0; }.component-name { font-size: 25px; }.component-card-bottom { width: 100%; }.picker-footer { align-items: stretch; flex-direction: column; gap: 16px; }.picker-footer > div { width: 100%; flex-direction: column-reverse; align-items: stretch; }.picker-footer .primary-button, .picker-footer .text-button { width: 100%; }.text-button { text-align: center; }.back-under { margin-left: 0; }.table-head, .comparison-row { gap: 10px; }.table-head { font-size: 10px; }.comparison-row .row-type { flex-basis: 55px; }.comparison-row .row-price { flex-basis: 70px; }.comparison-row div strong { font-size: 14px; }.comparison-row div span { font-size: 11px; }.row-price { font-size: 13px; }.compatibility-items { flex-direction: column; gap: 9px; }.build-card { padding: 20px 17px; }.build-card-heading { align-items: flex-start; gap: 12px; }.build-title h2 { font-size: 20px; }.build-parts { flex-direction: column; gap: 8px; margin: 19px 0; }.build-parts span { flex-basis: auto; }.build-card-footer { align-items: stretch; flex-direction: column; gap: 16px; }.build-card-footer .outline-button { width: 100%; }.footer-inner { min-height: 101px; flex-wrap: wrap; justify-content: center; padding: 18px 0; text-align: center; }
+}
+
+@media (max-width: 680px) {
+  .header-inner { gap: 8px; }
+  .locale-controls { margin-left: auto; margin-right: 8px; }
+  .locale-switch { min-height: 36px; }
+  .locale-switch button { min-width: 34px; }
+  .currency-switch button { min-width: 30px; }
 }
 
 @media (max-width: 375px) {

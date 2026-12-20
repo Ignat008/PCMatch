@@ -26,6 +26,12 @@ import {
 
 type Screen = 'home' | 'picker' | 'result' | 'saved';
 type ComponentKind = 'cpu' | 'gpu' | 'motherboard';
+type Language = 'ua' | 'en';
+type Currency = 'UAH' | 'USD';
+
+const USD_RATE = 41.5;
+let activeLanguage: Language = 'ua';
+let activeCurrency: Currency = 'UAH';
 
 type ComponentOption = {
   id: string;
@@ -81,6 +87,25 @@ const componentLabels: Record<ComponentKind, string> = {
   cpu: 'Процесор',
   gpu: 'Відеокарта',
   motherboard: 'Материнська плата',
+};
+const getComponentLabel = (kind: ComponentKind): string =>
+  activeLanguage === 'ua'
+    ? componentLabels[kind]
+    : kind === 'cpu'
+      ? 'Processor'
+      : kind === 'gpu'
+        ? 'Graphics card'
+        : 'Motherboard';
+const formatComponentDetail = (detail: string): string => {
+  if (activeLanguage === 'ua') return detail;
+  return detail
+    .replace(/ядер/g, 'cores')
+    .replace(/ядра/g, 'cores')
+    .replace(/ядро/g, 'core')
+    .replace(/потоків/g, 'threads')
+    .replace(/потоки/g, 'threads')
+    .replace(/потік/g, 'thread')
+    .replace(/орієнтовна ціна/g, 'estimated price');
 };
 
 const componentOptions: Record<ComponentKind, ComponentOption[]> = {
@@ -138,17 +163,88 @@ const defaultSelection: SelectedComponents = {
   motherboard: 'b550m',
 };
 
-const formatPrice = (price: number): string => `${new Intl.NumberFormat('uk-UA').format(price)} ₴`;
+const formatPrice = (price: number): string => {
+  if (activeCurrency === 'USD') {
+    return `$${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(price / USD_RATE))}`;
+  }
+  return `${new Intl.NumberFormat(activeLanguage === 'ua' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 0 }).format(price)} ₴`;
+};
+
+const translations = {
+  ua: {
+    home: 'Головна', compare: 'Порівняння', saved: 'Збережені збірки', toHome: 'На головну',
+    menuOpen: 'Відкрити меню', menuClose: 'Закрити меню',
+    pcBuilder: 'КОНСТРУКТОР ПК', heroTitle1: 'Порівняй деталі', heroTitle2: 'та перевір', heroTitle3: 'сумісність',
+    heroText: 'Обери процесор, відеокарту й материнську плату. Дізнайся, чи вони працюватимуть разом і скільки коштує збірка.',
+    chooseParts: 'Обрати деталі', step1Title: 'Обери деталі', step1Text: 'CPU, GPU та материнська плата',
+    step2Title: 'Перевір сумісність', step2Text: 'Сокет, пам’ять та PCIe',
+    step3Title: 'Збережи збірку', step3Text: 'Характеристики й підсумкова ціна',
+    pickerStep: 'КРОК 01 / 02', pickerTitle: 'Обери комплектуючі', pickerText: 'Додай процесор, відеокарту та материнську плату, щоб перевірити їхню сумісність.',
+    search: 'Пошук комплектуючих', brandAll: 'Бренд: всі', socketAll: 'Сокет: всі',
+    compatibleOnly: 'Лише сумісні з обраною деталлю', inCatalog: 'у каталозі',
+    addCompare: 'Додати до порівняння', change: 'Змінити', noMatches: 'За цими фільтрами комплектуючих не знайдено. Спробуйте змінити запит.',
+    compareSame: 'Обирайте позиції лише однієї категорії.', compareLimit: 'Можна порівнювати рівно 2 позиції.',
+    compareTitle: 'Порівняння', chooseSecond: 'Оберіть другу позицію тієї самої категорії.',
+    betterChoose: 'Краще обрати', stronger: 'потужніший', motherboardBetter: 'кращий за оснащенням',
+    lowerPrice: 'Нижча ціна', selected: 'Обрано 3 з 3 деталей', reset: 'Скинути',
+    checkCompatibility: 'Перевірити сумісність', back: 'Назад', resultStep: 'КРОК 02 / 02',
+    resultTitle: 'Результат порівняння', resultText: 'Характеристики, сумісність і орієнтовна вартість деталей.',
+    comparisonParts: 'Порівняння деталей', type: 'Тип', model: 'Модель і характеристики', price: 'Ціна',
+    compatibility: 'Сумісність', criticalConflict: 'Критичний конфлікт', warning: 'Попередження', compatible: 'Сумісно',
+    socketLabel: 'Сокет', memoryLabel: 'Пам’ять', changeParts: 'Змінити комплектуючі',
+    estimatedCost: 'Орієнтовна вартість', threeParts: '3 комплектуючі · ціни наведено як приклад',
+    saveBuild: 'Зберегти збірку', buildSaved: 'Збірку збережено в браузері',
+    myBuilds: 'МОЇ ЗБІРКИ', savedBuildTitle: 'Збережені збірки', savedText: 'Твої конфігурації, збережені в цьому браузері.',
+    savedSuccess: 'Збірку збережено в цьому браузері', totalBuilds: 'Усього: 1 збірка', gameBuild: 'Ігрова збірка 01',
+    threePartsCard: '3 комплектуючі', attention: 'Потрібна увага', viewBuild: 'Переглянути збірку',
+    noBuilds: 'Ще немає збережених збірок', noBuildsText: 'Збери конфігурацію та збережи її, щоб повернутися до неї пізніше.',
+    otherParts: 'Обрати інші деталі', boardLabel: 'Плата', confirmedPrice: 'Ціна не підтверджена',
+  },
+  en: {
+    home: 'Home', compare: 'Comparison', saved: 'Saved builds', toHome: 'Go to home',
+    menuOpen: 'Open menu', menuClose: 'Close menu',
+    pcBuilder: 'PC BUILDER', heroTitle1: 'Compare components', heroTitle2: 'and check', heroTitle3: 'compatibility',
+    heroText: 'Choose a processor, graphics card, and motherboard. Find out whether they work together and how much the build costs.',
+    chooseParts: 'Choose components', step1Title: 'Choose components', step1Text: 'CPU, GPU and motherboard',
+    step2Title: 'Check compatibility', step2Text: 'Socket, memory and PCIe',
+    step3Title: 'Save build', step3Text: 'Specifications and total price',
+    pickerStep: 'STEP 01 / 02', pickerTitle: 'Choose components', pickerText: 'Add a processor, graphics card, and motherboard to check compatibility.',
+    search: 'Search components', brandAll: 'Brand: all', socketAll: 'Socket: all',
+    compatibleOnly: 'Compatible with selected component only', inCatalog: 'in catalog',
+    addCompare: 'Add to comparison', change: 'Change', noMatches: 'No components found for these filters. Try changing your query.',
+    compareSame: 'Choose components from one category only.', compareLimit: 'You can compare exactly 2 components.',
+    compareTitle: 'Comparison', chooseSecond: 'Choose a second component from the same category.',
+    betterChoose: 'Better choice', stronger: 'more powerful', motherboardBetter: 'better equipped',
+    lowerPrice: 'Lower price', selected: 'Selected 3 of 3 components', reset: 'Reset',
+    checkCompatibility: 'Check compatibility', back: 'Back', resultStep: 'STEP 02 / 02',
+    resultTitle: 'Comparison result', resultText: 'Specifications, compatibility, and estimated component cost.',
+    comparisonParts: 'Component comparison', type: 'Type', model: 'Model and specifications', price: 'Price',
+    compatibility: 'Compatibility', criticalConflict: 'Critical conflict', warning: 'Warning', compatible: 'Compatible',
+    socketLabel: 'Socket', memoryLabel: 'Memory', changeParts: 'Change components',
+    estimatedCost: 'Estimated cost', threeParts: '3 components · example prices',
+    saveBuild: 'Save build', buildSaved: 'Build saved in the browser',
+    myBuilds: 'MY BUILDS', savedBuildTitle: 'Saved builds', savedText: 'Your configurations saved in this browser.',
+    savedSuccess: 'Build saved in this browser', totalBuilds: 'Total: 1 build', gameBuild: 'Gaming build 01',
+    threePartsCard: '3 components', attention: 'Needs attention', viewBuild: 'View build',
+    noBuilds: 'No saved builds yet', noBuildsText: 'Build a configuration and save it to return here later.',
+    otherParts: 'Choose other components', boardLabel: 'Board', confirmedPrice: 'Price not confirmed',
+  },
+} as const;
+
+const t = (key: keyof typeof translations.ua): string =>
+  translations[activeLanguage][key];
 const formatPriceUpdate = (value: RozetkaPrice | undefined, status: RozetkaPriceResult): string => {
   if (value) {
-    const date = new Date(value.updatedAt).toLocaleDateString('uk-UA', {
+    const date = new Date(value.updatedAt).toLocaleDateString(activeLanguage === 'ua' ? 'uk-UA' : 'en-US', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
     });
     const source = value.source ?? 'Rozetka';
-    const offers = value.count ? ` · ${value.count} пропозицій` : '';
-    return `${source} · Оновлено: ${date}${offers}`;
+    const offers = value.count
+      ? activeLanguage === 'ua' ? ` · ${value.count} пропозицій` : ` · ${value.count} offers`
+      : '';
+    return `${source} · ${activeLanguage === 'ua' ? 'Оновлено' : 'Updated'}: ${date}${offers}`;
   }
   return status.status === 'fallback'
     ? 'Prom.ua · ціна не підтверджена'
@@ -305,6 +401,20 @@ const readSavedBuild = (): SavedBuild | null => {
 function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return window.localStorage.getItem('pcmatch-language') === 'en' ? 'en' : 'ua';
+    } catch {
+      return 'ua';
+    }
+  });
+  const [currency, setCurrency] = useState<Currency>(() => {
+    try {
+      return window.localStorage.getItem('pcmatch-currency') === 'USD' ? 'USD' : 'UAH';
+    } catch {
+      return 'UAH';
+    }
+  });
   const [savedBuild, setSavedBuild] = useState<SavedBuild | null>(() => readSavedBuild());
   const [selected, setSelected] = useState<SelectedComponents>(() => readSavedBuild()?.components ?? defaultSelection);
   const [savedNotice, setSavedNotice] = useState<boolean>(false);
@@ -319,6 +429,8 @@ function App() {
       ? 'Ціни оновлено з Prom.ua.'
       : 'Ціна не підтверджена на Prom.ua.',
   });
+  activeLanguage = language;
+  activeCurrency = currency;
 
 
   const getLiveComponent = (kind: ComponentKind, id: string): ComponentOption => {
@@ -367,10 +479,20 @@ function App() {
     setSelected(savedBuild.components);
     navigate('result');
   };
+  const changeLanguage = (nextLanguage: Language): void => {
+    activeLanguage = nextLanguage;
+    setLanguage(nextLanguage);
+    window.localStorage.setItem('pcmatch-language', nextLanguage);
+  };
+  const changeCurrency = (nextCurrency: Currency): void => {
+    activeCurrency = nextCurrency;
+    setCurrency(nextCurrency);
+    window.localStorage.setItem('pcmatch-currency', nextCurrency);
+  };
 
   return (
     <div className="app-shell">
-      <Header screen={screen} menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((current) => !current)} onNavigate={navigate} />
+      <Header screen={screen} menuOpen={menuOpen} language={language} currency={currency} onLanguageChange={changeLanguage} onCurrencyChange={changeCurrency} onMenuToggle={() => setMenuOpen((current) => !current)} onNavigate={navigate} />
       <main>
         {screen === 'home' && <HomePage onStart={() => navigate('picker')} />}
         {screen === 'picker' && <PickerPage selected={selected} rozetkaPrices={rozetkaPrices} rozetkaStatus={rozetkaStatus} onChange={updateSelection} onContinue={() => navigate('result')} onBack={() => navigate('home')} onReset={resetSelection} />}
@@ -382,23 +504,42 @@ function App() {
   );
 }
 
-type HeaderProps = { screen: Screen; menuOpen: boolean; onMenuToggle: () => void; onNavigate: (screen: Screen) => void };
+type HeaderProps = {
+  screen: Screen;
+  menuOpen: boolean;
+  language: Language;
+  currency: Currency;
+  onLanguageChange: (language: Language) => void;
+  onCurrencyChange: (currency: Currency) => void;
+  onMenuToggle: () => void;
+  onNavigate: (screen: Screen) => void;
+};
 
-function Header({ screen, menuOpen, onMenuToggle, onNavigate }: HeaderProps) {
+function Header({ screen, menuOpen, language, currency, onLanguageChange, onCurrencyChange, onMenuToggle, onNavigate }: HeaderProps) {
   const comparisonActive = screen === 'picker' || screen === 'result';
   return (
     <header className="site-header">
       <div className="content-width header-inner">
-        <button className="brand-button" onClick={() => onNavigate('home')} aria-label="На головну">
+        <button className="brand-button" onClick={() => onNavigate('home')} aria-label={t('toHome')}>
           <span className="brand-mark"><Check size={19} strokeWidth={3} /></span>
           <span className="brand-name">PCMatch</span>
         </button>
         <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`}>
-          <button className={screen === 'home' ? 'active' : ''} onClick={() => onNavigate('home')}>Головна</button>
-          <button className={comparisonActive ? 'active' : ''} onClick={() => onNavigate('picker')}>Порівняння</button>
-          <button className={screen === 'saved' ? 'active' : ''} onClick={() => onNavigate('saved')}>Збережені збірки</button>
+          <button className={screen === 'home' ? 'active' : ''} onClick={() => onNavigate('home')}>{t('home')}</button>
+          <button className={comparisonActive ? 'active' : ''} onClick={() => onNavigate('picker')}>{t('compare')}</button>
+          <button className={screen === 'saved' ? 'active' : ''} onClick={() => onNavigate('saved')}>{t('saved')}</button>
         </nav>
-        <button className="menu-button" onClick={onMenuToggle} aria-label={menuOpen ? 'Закрити меню' : 'Відкрити меню'}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+        <div className="locale-controls" aria-label="Interface settings">
+          <div className="locale-switch">
+            <button className={language === 'ua' ? 'active' : ''} onClick={() => onLanguageChange('ua')}>UA</button>
+            <button className={language === 'en' ? 'active' : ''} onClick={() => onLanguageChange('en')}>EN</button>
+          </div>
+          <div className="locale-switch currency-switch">
+            <button className={currency === 'UAH' ? 'active' : ''} onClick={() => onCurrencyChange('UAH')}>₴</button>
+            <button className={currency === 'USD' ? 'active' : ''} onClick={() => onCurrencyChange('USD')}>$</button>
+          </div>
+        </div>
+        <button className="menu-button" onClick={onMenuToggle} aria-label={menuOpen ? t('menuClose') : t('menuOpen')}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
       </div>
     </header>
   );
@@ -413,17 +554,17 @@ function HomePage({ onStart }: { onStart: () => void }) {
     <div className="page home-page">
       <section className="hero-section content-width">
         <div className="hero-copy">
-          <span className="blue-pill">КОНСТРУКТОР ПК</span>
-          <h1>Порівняй деталі<br />та перевір<br />сумісність</h1>
-          <p>Обери процесор, відеокарту й материнську плату. Дізнайся, чи вони працюватимуть разом і скільки коштує збірка.</p>
-          <button className="primary-button" onClick={onStart}>Обрати деталі <ArrowRight size={18} /></button>
+          <span className="blue-pill">{t('pcBuilder')}</span>
+          <h1>{t('heroTitle1')}<br />{t('heroTitle2')}<br />{t('heroTitle3')}</h1>
+          <p>{t('heroText')}</p>
+          <button className="primary-button" onClick={onStart}>{t('chooseParts')} <ArrowRight size={18} /></button>
         </div>
         <HardwareIllustration />
       </section>
       <section className="steps-strip content-width">
-        <Step number="01" title="Обери деталі" text="CPU, GPU та материнська плата" />
-        <Step number="02" title="Перевір сумісність" text="Сокет, пам’ять та PCIe" />
-        <Step number="03" title="Збережи збірку" text="Характеристики й підсумкова ціна" />
+        <Step number="01" title={t('step1Title')} text={t('step1Text')} />
+        <Step number="02" title={t('step2Title')} text={t('step2Text')} />
+        <Step number="03" title={t('step3Title')} text={t('step3Text')} />
       </section>
     </div>
   );
@@ -470,13 +611,17 @@ const getMotherboardScore = (option: ComponentOption): number => {
 const formatPowerDifference = (first: ComponentOption, second: ComponentOption, kind: ComponentKind): { text: string; winner: ComponentOption } => {
   const firstScore = kind === 'cpu' ? getCpuScore(first) : kind === 'gpu' ? getGpuScore(first) : getMotherboardScore(first);
   const secondScore = kind === 'cpu' ? getCpuScore(second) : kind === 'gpu' ? getGpuScore(second) : getMotherboardScore(second);
-  if (firstScore === secondScore) return { text: 'Моделі приблизно рівні за показником — 0%', winner: first.price <= second.price ? first : second };
+  if (firstScore === secondScore) return { text: activeLanguage === 'ua' ? 'Моделі приблизно рівні за показником — 0%' : 'Models are roughly equal — 0%', winner: first.price <= second.price ? first : second };
   const winner = firstScore > secondScore ? first : second;
   const weaker = winner === first ? secondScore : firstScore;
   const percent = Math.round(((Math.max(firstScore, secondScore) - weaker) / weaker) * 100);
-  const label = kind === 'motherboard' ? 'кращий за оснащенням' : 'потужніший';
+  const label = kind === 'motherboard'
+    ? t('motherboardBetter')
+    : t('stronger');
   return {
-    text: `${winner.shortName} — на ${percent}% ${label} за ${winner === first ? second.shortName : first.shortName}`,
+    text: activeLanguage === 'ua'
+      ? `${winner.shortName} — на ${percent}% ${label} за ${winner === first ? second.shortName : first.shortName}`
+      : `${winner.shortName} is ${percent}% ${label} than ${winner === first ? second.shortName : first.shortName}`,
     winner,
   };
 };
@@ -514,7 +659,7 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
   const toggleCompare = (kind: ComponentKind, id: string) => {
     setCompareSelection((current) => {
       if (current.kind && current.kind !== kind) {
-        setCompareMessage('Обирайте позиції лише однієї категорії.');
+        setCompareMessage(t('compareSame'));
         return current;
       }
       if (current.ids.includes(id)) {
@@ -523,7 +668,7 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
         return { kind: ids.length === 0 ? null : kind, ids };
       }
       if (current.ids.length >= 2) {
-        setCompareMessage('Можна порівнювати рівно 2 позиції.');
+        setCompareMessage(t('compareLimit'));
         return current;
       }
       setCompareMessage('');
@@ -547,24 +692,24 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
   return (
     <div className="page inner-page">
       <section className="content-width page-intro picker-intro">
-        <span className="blue-pill">КРОК 01 / 02</span>
-        <h1>Обери комплектуючі</h1>
-        <p>Додай процесор, відеокарту та материнську плату, щоб перевірити їхню сумісність.</p>
+        <span className="blue-pill">{t('pickerStep')}</span>
+        <h1>{t('pickerTitle')}</h1>
+        <p>{t('pickerText')}</p>
       </section>
       <div className="content-width toolbar">
-        <label className="search-box"><Search size={20} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Пошук комплектуючих" /></label>
-        <label className="filter-select"><select value={brand} onChange={(event) => setBrand(event.target.value)}><option value="all">Бренд: всі</option><option value="NVIDIA">NVIDIA</option><option value="AMD">AMD</option><option value="Intel">Intel</option></select><ChevronDown size={16} /></label>
-        <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">Сокет: всі</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
-        <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>Лише сумісні з обраною деталлю</span></label>
+        <label className="search-box"><Search size={20} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('search')} /></label>
+        <label className="filter-select"><select value={brand} onChange={(event) => setBrand(event.target.value)}><option value="all">{t('brandAll')}</option><option value="NVIDIA">NVIDIA</option><option value="AMD">AMD</option><option value="Intel">Intel</option></select><ChevronDown size={16} /></label>
+        <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">{t('socketAll')}</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
+        <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>{t('compatibleOnly')}</span></label>
       </div>
       <div className="content-width component-grid">
         {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} rozetkaPrices={rozetkaPrices} rozetkaStatus={rozetkaStatus} onChange={onChange} compareIds={compareSelection.ids} onToggleCompare={toggleCompare} />)}
-        {visibleKinds.length === 0 && <div className="empty-filter">За цими фільтрами комплектуючих не знайдено. Спробуйте змінити запит.</div>}
+        {visibleKinds.length === 0 && <div className="empty-filter">{t('noMatches')}</div>}
       </div>
       {compareMessage && <div className="content-width compare-message" role="alert">{compareMessage}</div>}
       {comparedOptions.length > 0 && (
         <section className="content-width compare-panel">
-          <h2>Порівняння {compareSelection.kind ? componentLabels[compareSelection.kind].toLowerCase() : ''}</h2>
+          <h2>{t('compareTitle')} {compareSelection.kind ? getComponentLabel(compareSelection.kind).toLowerCase() : ''}</h2>
           {comparedOptions.length === 2 ? (() => {
             const [first, second] = comparedOptions;
             const [liveFirst, liveSecond] = liveComparedOptions;
@@ -572,28 +717,32 @@ function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContin
             const cheaper = liveFirst.price <= liveSecond.price ? liveFirst : liveSecond;
             const liveWinner = liveComparedOptions.find((option) => option.id === difference.winner.id) ?? cheaper;
             const valueText = liveWinner.id === cheaper.id
-              ? `Це краща потужність/оснащення за нижчу ціну (${formatPrice(liveWinner.price)}).`
-              : `Нижча ціна — ${cheaper.shortName} (${formatPrice(cheaper.price)}); орієнтуйтеся на співвідношення ціни та потреби.`;
+              ? activeLanguage === 'ua'
+                ? `Це краща потужність/оснащення за нижчу ціну (${formatPrice(liveWinner.price)}).`
+                : `It offers better performance/features at the lower price (${formatPrice(liveWinner.price)}).`
+              : activeLanguage === 'ua'
+                ? `Нижча ціна — ${cheaper.shortName} (${formatPrice(cheaper.price)}); орієнтуйтеся на співвідношення ціни та потреби.`
+                : `Lower price — ${cheaper.shortName} (${formatPrice(cheaper.price)}); consider the price-to-performance ratio.`;
             return (
               <>
                 <div className="compare-grid">
                   {liveComparedOptions.map((option) => (
                     <div className="compare-option" key={option.id}>
                       <strong>{option.shortName}</strong>
-                      <span>{option.detail}</span>
+                      <span>{formatComponentDetail(option.detail)}</span>
                       <b>{formatPrice(option.price)}</b>
                     </div>
                   ))}
                 </div>
                 <p className="compare-difference">{difference.text}</p>
-                <p className="compare-recommendation"><b>Краще обрати: {difference.winner.shortName}</b> — {valueText}</p>
+                <p className="compare-recommendation"><b>{t('betterChoose')}: {difference.winner.shortName}</b> — {valueText}</p>
               </>
             );
-          })() : <p className="compare-placeholder">Оберіть другу позицію тієї самої категорії.</p>}
+          })() : <p className="compare-placeholder">{t('chooseSecond')}</p>}
         </section>
       )}
-      <div className="content-width picker-footer"><span><CheckCircle2 size={17} /> Обрано 3 з 3 деталей</span><div><button className="text-button" onClick={resetPicker}>Скинути</button><button className="primary-button" onClick={onContinue}>Перевірити сумісність <ArrowRight size={18} /></button></div></div>
-      <button className="back-under" onClick={onBack}><ArrowLeft size={16} /> Назад</button>
+      <div className="content-width picker-footer"><span><CheckCircle2 size={17} /> {t('selected')}</span><div><button className="text-button" onClick={resetPicker}>{t('reset')}</button><button className="primary-button" onClick={onContinue}>{t('checkCompatibility')} <ArrowRight size={18} /></button></div></div>
+      <button className="back-under" onClick={onBack}><ArrowLeft size={16} /> {t('back')}</button>
     </div>
   );
 }
@@ -613,21 +762,23 @@ function ComponentCard({ kind, selectedId, choices, rozetkaPrices, rozetkaStatus
   const liveOption = rozetkaPrices[`${kind}:${option.id}`];
   const displayOption = liveOption ? { ...option, price: liveOption.value } : option;
   const icon = kind === 'cpu' ? <Cpu size={20} /> : kind === 'gpu' ? <Monitor size={20} /> : <CircuitBoard size={20} />;
-  const actionLabel = kind === 'motherboard' ? 'плату' : kind === 'cpu' ? 'CPU' : 'GPU';
+  const actionLabel = activeLanguage === 'ua'
+    ? kind === 'motherboard' ? 'плату' : kind === 'cpu' ? 'CPU' : 'GPU'
+    : kind === 'motherboard' ? 'motherboard' : kind === 'cpu' ? 'CPU' : 'GPU';
   return (
     <article className="component-card">
-      <div className="card-topline"><span className="component-icon">{icon}</span><span className="catalog-count">{choices.length} у каталозі</span></div>
-      <label className="compare-check"><input type="checkbox" checked={compareIds.includes(option.id)} onChange={() => onToggleCompare(kind, option.id)} /> Додати до порівняння</label>
-      <span className="component-type">{kind === 'motherboard' ? 'ПЛАТА' : kind.toUpperCase()}</span>
-      <h2>{componentLabels[kind]}</h2>
+      <div className="card-topline"><span className="component-icon">{icon}</span><span className="catalog-count">{choices.length} {t('inCatalog')}</span></div>
+      <label className="compare-check"><input type="checkbox" checked={compareIds.includes(option.id)} onChange={() => onToggleCompare(kind, option.id)} /> {t('addCompare')}</label>
+      <span className="component-type">{kind === 'motherboard' ? (activeLanguage === 'ua' ? 'ПЛАТА' : 'BOARD') : kind.toUpperCase()}</span>
+      <h2>{getComponentLabel(kind)}</h2>
       <strong className="component-name">{displayOption.shortName}</strong>
-      <span className="component-detail">{displayOption.detail}</span>
+      <span className="component-detail">{formatComponentDetail(displayOption.detail)}</span>
       <div className="component-card-bottom">
         <div className="component-price-block">
-          <strong className="component-price">{liveOption ? formatPrice(displayOption.price) : 'Ціна не підтверджена'}</strong>
+          <strong className="component-price">{liveOption ? formatPrice(displayOption.price) : t('confirmedPrice')}</strong>
           <small className="price-update">{formatPriceUpdate(liveOption, rozetkaStatus)}</small>
         </div>
-        <label className="change-select"><select aria-label={`Змінити ${componentLabels[kind]}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`Змінити ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label>
+        <label className="change-select"><select aria-label={`${t('change')} ${getComponentLabel(kind)}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`${t('change')} ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label>
       </div>
     </article>
   );
@@ -643,13 +794,13 @@ function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, 
 
   return (
     <div className="page inner-page">
-      <section className="content-width page-intro result-page-intro"><span className="blue-pill">КРОК 02 / 02</span><h1>Результат порівняння</h1><p>Характеристики, сумісність і орієнтовна вартість деталей.</p></section>
+      <section className="content-width page-intro result-page-intro"><span className="blue-pill">{t('resultStep')}</span><h1>{t('resultTitle')}</h1><p>{t('resultText')}</p></section>
       <div className="content-width result-layout">
         <div>
-          <section className="comparison-card"><h2>Порівняння деталей</h2><div className="table-head"><span>Тип</span><span>Модель і характеристики</span><span>Ціна</span></div><ComparisonRow label="CPU" value={selectedItems.cpu.shortName} detail={`${selectedItems.cpu.socket} · ${selectedItems.cpu.detail}`} price={selectedItems.cpu.price} /><ComparisonRow label="GPU" value={selectedItems.gpu.shortName} detail={`${selectedItems.gpu.pcie} · ${selectedItems.gpu.memory} · TDP ${selectedItems.gpu.tdp} Вт`} price={selectedItems.gpu.price} /><ComparisonRow label="Плата" value={selectedItems.motherboard.shortName} detail={`${selectedItems.motherboard.socket} · ${selectedItems.motherboard.memory} · ${selectedItems.motherboard.pcie}`} price={selectedItems.motherboard.price} /></section>
+          <section className="comparison-card"><h2>{t('comparisonParts')}</h2><div className="table-head"><span>{t('type')}</span><span>{t('model')}</span><span>{t('price')}</span></div><ComparisonRow label="CPU" value={selectedItems.cpu.shortName} detail={`${selectedItems.cpu.socket} · ${formatComponentDetail(selectedItems.cpu.detail)}`} price={selectedItems.cpu.price} /><ComparisonRow label="GPU" value={selectedItems.gpu.shortName} detail={`${selectedItems.gpu.pcie} · ${selectedItems.gpu.memory} · TDP ${selectedItems.gpu.tdp} ${activeLanguage === 'ua' ? 'Вт' : 'W'}`} price={selectedItems.gpu.price} /><ComparisonRow label={activeLanguage === 'ua' ? 'Плата' : 'Board'} value={selectedItems.motherboard.shortName} detail={`${selectedItems.motherboard.socket} · ${selectedItems.motherboard.memory} · ${selectedItems.motherboard.pcie}`} price={selectedItems.motherboard.price} /></section>
           <section className="compatibility-card">
             <div className="compatibility-heading">
-              <h2>Сумісність</h2>
+              <h2>{t('compatibility')}</h2>
               <span className={statusClass}>
                 {compatibility.status === 'error'
                   ? <X size={15} />
@@ -657,15 +808,15 @@ function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, 
                     ? <AlertTriangle size={15} />
                     : <Check size={15} />}
                 {compatibility.status === 'error'
-                  ? 'Критичний конфлікт'
+                  ? t('criticalConflict')
                   : compatibility.status === 'warning'
-                    ? 'Попередження'
-                    : 'Сумісно'}
+                    ? t('warning')
+                    : t('compatible')}
               </span>
             </div>
             <div className="compatibility-items">
-              <CheckItem label={`Сокет · ${selectedItems.cpu.socket}`} good={compatibility.socketCompatible} />
-              <CheckItem label={`Пам’ять · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={compatibility.memoryCompatible} />
+              <CheckItem label={`${t('socketLabel')} · ${selectedItems.cpu.socket}`} good={compatibility.socketCompatible} />
+              <CheckItem label={`${t('memoryLabel')} · ${selectedItems.cpu.ramType} / ${selectedItems.motherboard.memory}`} good={compatibility.memoryCompatible} />
               <CheckItem label={`PCIe · ${selectedItems.gpu.pcie} ↔ ${selectedItems.motherboard.pcie}`} good />
               <CheckItem label={`CPU + GPU · ${compatibility.cpuGpuTdp} Вт TDP`} good />
             </div>
@@ -673,9 +824,9 @@ function ResultPage({ selectedItems, total, compatibility, savedNotice, onBack, 
               {compatibility.notices.map((notice) => <CompatibilityNoticeCard key={notice.id} notice={notice} />)}
             </div>
           </section>
-          <button className="outline-button" onClick={onBack}><ArrowLeft size={17} /> Змінити комплектуючі</button>
+          <button className="outline-button" onClick={onBack}><ArrowLeft size={17} /> {t('changeParts')}</button>
         </div>
-        <aside className="budget-card"><span>Орієнтовна вартість</span><strong>{formatPrice(total)}</strong><p>3 комплектуючі · ціни наведено як приклад</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> Зберегти збірку</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> Збірку збережено в браузері</div>}</aside>
+        <aside className="budget-card"><span>{t('estimatedCost')}</span><strong>{formatPrice(total)}</strong><p>{t('threeParts')}</p><button className="primary-button" onClick={onSave}><Bookmark size={17} /> {t('saveBuild')}</button>{savedNotice && <div className="save-alert"><CheckCircle2 size={16} /> {t('buildSaved')}</div>}</aside>
       </div>
     </div>
   );
@@ -691,13 +842,24 @@ function CompatibilityNoticeCard({ notice }: { notice: CompatibilityNotice }) {
       : notice.severity === 'success'
         ? CheckCircle2
         : CircuitBoard;
+  const english = activeLanguage === 'en';
+  const englishText: Record<string, { title: string; summary: string; what: string; why: string; impact: string; fix: string }> = {
+    socket: { title: 'CPU socket is incompatible', summary: 'The processor and motherboard sockets do not match.', what: 'The CPU socket and motherboard socket are different.', why: 'The processor pins must match the motherboard socket.', impact: 'The processor cannot be installed safely.', fix: 'Choose a motherboard with the same socket or replace the processor.' },
+    memory: { title: 'Memory standard is incompatible', summary: 'The processor platform and memory slots use different standards.', what: 'The CPU and motherboard use different memory standards.', why: 'DDR4 and DDR5 are physically and electrically incompatible.', impact: 'The memory module will not work in the slot.', fix: 'Choose a motherboard that supports the processor memory standard.' },
+    pcie: { title: 'Different PCIe versions', summary: 'The graphics card and motherboard use different PCIe versions.', what: 'The GPU and motherboard PCIe generations differ.', why: 'PCIe is backward compatible, but the slower link limits bandwidth.', impact: 'The card will work, with a possible FPS impact in demanding scenarios.', fix: 'Keep the build or choose a motherboard with the higher PCIe generation.' },
+    bios: { title: 'Check processor BIOS support', summary: 'The motherboard BIOS may need an update.', what: 'The CPU socket and memory are compatible, but BIOS support must be verified.', why: 'An older BIOS may not recognize a newer processor.', impact: 'The system may fail to start without the required BIOS update.', fix: 'Verify CPU support and BIOS version before purchase.' },
+    balance: { title: 'Check CPU and GPU balance', summary: 'The component prices differ significantly.', what: 'The CPU and GPU have a large price difference.', why: 'A performance bottleneck may occur in some workloads or games.', impact: 'One component may limit the overall system performance.', fix: 'Check benchmarks and choose components with a balanced value.' },
+    power: { title: 'Power supply requirements', summary: 'Review the estimated power supply capacity.', what: 'The CPU and GPU combined power estimate is shown in the compatibility checks.', why: 'TDP is an estimate, not exact peak power consumption.', impact: 'An undersized PSU may shut down under load.', fix: 'Choose a quality PSU with the recommended capacity.' },
+    compatible: { title: 'No critical conflicts found', summary: 'The processor and motherboard are compatible.', what: 'The socket and memory standard match.', why: 'The platform specifications are aligned.', impact: 'The system should pass initial startup checks.', fix: 'Verify the exact motherboard revision with the manufacturer.' },
+  };
+  const enNotice = englishText[notice.id];
 
   return (
     <article className={`compatibility-notice ${notice.severity}`}>
       <Icon className="compatibility-notice-icon" size={18} />
       <div className="compatibility-notice-content">
-        <strong>{notice.title}</strong>
-        <p className="compatibility-notice-summary">{notice.summary}</p>
+        <strong>{english && enNotice ? enNotice.title : notice.title}</strong>
+        <p className="compatibility-notice-summary">{english && enNotice ? enNotice.summary : notice.summary}</p>
         <button
           className="notice-toggle"
           type="button"
@@ -705,13 +867,15 @@ function CompatibilityNoticeCard({ notice }: { notice: CompatibilityNotice }) {
           aria-controls={detailsId}
           onClick={() => setExpanded((current) => !current)}
         >
-          {expanded ? 'Згорнути' : 'Показати детальний розбір'}
+          {english
+            ? expanded ? 'Collapse' : 'Show details'
+            : expanded ? 'Згорнути' : 'Показати детальний розбір'}
         </button>
         <div className="compatibility-notice-details" id={detailsId} hidden={!expanded}>
-          <section><h3>Що саме не так</h3><p>{notice.what}</p></section>
-          <section><h3>Чому так</h3><p>{notice.why}</p></section>
-          <section><h3>Що буде на практиці</h3><p>{notice.impact}</p></section>
-          <section><h3>Як виправити</h3><p>{notice.fix}</p></section>
+          <section><h3>{english ? 'What is wrong' : 'Що саме не так'}</h3><p>{english && enNotice ? enNotice.what : notice.what}</p></section>
+          <section><h3>{english ? 'Why' : 'Чому так'}</h3><p>{english && enNotice ? enNotice.why : notice.why}</p></section>
+          <section><h3>{english ? 'In practice' : 'Що буде на практиці'}</h3><p>{english && enNotice ? enNotice.impact : notice.impact}</p></section>
+          <section><h3>{english ? 'How to fix' : 'Як виправити'}</h3><p>{english && enNotice ? enNotice.fix : notice.fix}</p></section>
         </div>
       </div>
     </article>
@@ -736,17 +900,17 @@ function SavedPage({ savedBuild, isCompatible, onOpen, onNew }: SavedPageProps) 
   } : null;
   return (
     <div className="page inner-page saved-page">
-      <section className="content-width page-intro saved-intro"><span className="blue-pill">МОЇ ЗБІРКИ</span><h1>Збережені збірки</h1><p>Твої конфігурації, збережені в цьому браузері.</p></section>
+      <section className="content-width page-intro saved-intro"><span className="blue-pill">{t('myBuilds')}</span><h1>{t('savedBuildTitle')}</h1><p>{t('savedText')}</p></section>
       <div className="content-width saved-content">
-        {savedBuild && savedItems ? <><div className="saved-success"><Check size={18} /> Збірку збережено в цьому браузері</div><p className="saved-count">Усього: 1 збірка</p><article className="build-card"><div className="build-card-heading"><div className="build-title"><span className="layers-icon"><Layers3 size={21} /></span><div><h2>Ігрова збірка 01</h2><span>3 комплектуючі</span></div></div><span className={isCompatible ? 'status-good' : 'status-bad'}>{isCompatible ? <Check size={14} /> : null}{isCompatible ? 'Сумісно' : 'Потрібна увага'}</span></div><div className="build-parts"><span><b>CPU</b> {savedItems.cpu.shortName}</span><span><b>GPU</b> {savedItems.gpu.shortName}</span><span><b>Плата</b> {savedItems.motherboard.shortName}</span></div><div className="build-card-footer"><strong>{formatPrice(savedBuild.total)}</strong><button className="outline-button" onClick={onOpen}>Переглянути збірку <ArrowRight size={16} /></button></div></article></> : <div className="empty-saved"><FileCheck2 size={32} /><h2>Ще немає збережених збірок</h2><p>Збери конфігурацію та збережи її, щоб повернутися до неї пізніше.</p></div>}
-        <button className="outline-button new-build-button" onClick={onNew}><ArrowLeft size={17} /> Обрати інші деталі</button>
+        {savedBuild && savedItems ? <><div className="saved-success"><Check size={18} /> {t('savedSuccess')}</div><p className="saved-count">{t('totalBuilds')}</p><article className="build-card"><div className="build-card-heading"><div className="build-title"><span className="layers-icon"><Layers3 size={21} /></span><div><h2>{t('gameBuild')}</h2><span>{t('threePartsCard')}</span></div></div><span className={isCompatible ? 'status-good' : 'status-bad'}>{isCompatible ? <Check size={14} /> : null}{isCompatible ? t('compatible') : t('attention')}</span></div><div className="build-parts"><span><b>CPU</b> {savedItems.cpu.shortName}</span><span><b>GPU</b> {savedItems.gpu.shortName}</span><span><b>{t('boardLabel')}</b> {savedItems.motherboard.shortName}</span></div><div className="build-card-footer"><strong>{formatPrice(savedBuild.total)}</strong><button className="outline-button" onClick={onOpen}>{t('viewBuild')} <ArrowRight size={16} /></button></div></article></> : <div className="empty-saved"><FileCheck2 size={32} /><h2>{t('noBuilds')}</h2><p>{t('noBuildsText')}</p></div>}
+        <button className="outline-button new-build-button" onClick={onNew}><ArrowLeft size={17} /> {t('otherParts')}</button>
       </div>
     </div>
   );
 }
 
 function Footer() {
-  return <footer className="site-footer"><div className="content-width footer-inner"><span><LogoIcon /> <b>PCMatch</b> <i>/</i> Конструктор ПК</span><span>Ціни в гривнях&nbsp; · &nbsp;Приклади для порівняння</span></div></footer>;
+  return <footer className="site-footer"><div className="content-width footer-inner"><span><LogoIcon /> <b>PCMatch</b> <i>/</i> {activeLanguage === 'ua' ? 'Конструктор ПК' : 'PC Builder'}</span><span>{activeLanguage === 'ua' ? 'Ціни в гривнях' : 'Prices in USD or UAH'}&nbsp; · &nbsp;{activeLanguage === 'ua' ? 'Приклади для порівняння' : 'Comparison examples'}</span></div></footer>;
 }
 
 export default App;
