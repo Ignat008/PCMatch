@@ -402,11 +402,46 @@ function Step({ number, title, text }: StepProps) {
 
 type PickerPageProps = { selected: SelectedComponents; onChange: (kind: ComponentKind, id: string) => void; onContinue: () => void; onBack: () => void; onReset: () => void };
 
+type CompareSelection = { kind: ComponentKind | null; ids: string[] };
+
+const getCpuScore = (option: ComponentOption): number => {
+  const cores = Number(option.cores?.match(/\d+/)?.[0] ?? 0);
+  const socketRank = { AM4: 1, AM5: 4, LGA1200: 1, LGA1700: 3, LGA1851: 5 }[option.socket] ?? 1;
+  return cores * 10 + option.tdp + socketRank * 12;
+};
+
+const getGpuScore = (option: ComponentOption): number =>
+  option.tdp + option.price / 250 + (parseFloat(option.memory.match(/\d+/)?.[0] ?? '0') * 2);
+
+const getMotherboardScore = (option: ComponentOption): number => {
+  const pcie = getPcieGeneration(option.pcie);
+  const ramScore = option.memory.includes('DDR5') ? 25 : option.memory === 'DDR4/DDR5' ? 18 : 10;
+  const socketScore = { AM4: 12, AM5: 25, LGA1200: 14, LGA1700: 20, LGA1851: 28 }[option.socket] ?? 10;
+  const formScore = option.detail.includes('ATX') ? 12 : 8;
+  return pcie * 12 + ramScore + socketScore + formScore;
+};
+
+const formatPowerDifference = (first: ComponentOption, second: ComponentOption, kind: ComponentKind): { text: string; winner: ComponentOption } => {
+  const firstScore = kind === 'cpu' ? getCpuScore(first) : kind === 'gpu' ? getGpuScore(first) : getMotherboardScore(first);
+  const secondScore = kind === 'cpu' ? getCpuScore(second) : kind === 'gpu' ? getGpuScore(second) : getMotherboardScore(second);
+  if (firstScore === secondScore) return { text: 'Моделі приблизно рівні за показником — 0%', winner: first.price <= second.price ? first : second };
+  const winner = firstScore > secondScore ? first : second;
+  const weaker = winner === first ? secondScore : firstScore;
+  const percent = Math.round(((Math.max(firstScore, secondScore) - weaker) / weaker) * 100);
+  const label = kind === 'motherboard' ? 'кращий за оснащенням' : 'потужніший';
+  return {
+    text: `${winner.shortName} — на ${percent}% ${label} за ${winner === first ? second.shortName : first.shortName}`,
+    winner,
+  };
+};
+
 function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerPageProps) {
   const [search, setSearch] = useState<string>('');
   const [socket, setSocket] = useState<string>('all');
   const [brand, setBrand] = useState<string>('all');
   const [compatibleOnly, setCompatibleOnly] = useState<boolean>(false);
+  const [compareSelection, setCompareSelection] = useState<CompareSelection>({ kind: null, ids: [] });
+  const [compareMessage, setCompareMessage] = useState<string>('');
   const kinds: ComponentKind[] = ['cpu', 'gpu', 'motherboard'];
   const selectedCpu = getComponent('cpu', selected.cpu);
   const selectedMotherboard = getComponent('motherboard', selected.motherboard);
@@ -430,6 +465,33 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
     });
   };
   const visibleKinds = kinds.filter((kind) => filteredOptions(kind).length > 0);
+  const toggleCompare = (kind: ComponentKind, id: string) => {
+    setCompareSelection((current) => {
+      if (current.kind && current.kind !== kind) {
+        setCompareMessage('Обирайте позиції лише однієї категорії.');
+        return current;
+      }
+      if (current.ids.includes(id)) {
+        setCompareMessage('');
+        const ids = current.ids.filter((itemId) => itemId !== id);
+        return { kind: ids.length === 0 ? null : kind, ids };
+      }
+      if (current.ids.length >= 2) {
+        setCompareMessage('Можна порівнювати рівно 2 позиції.');
+        return current;
+      }
+      setCompareMessage('');
+      return { kind, ids: [...current.ids, id] };
+    });
+  };
+  const resetPicker = () => {
+    setCompareSelection({ kind: null, ids: [] });
+    setCompareMessage('');
+    onReset();
+  };
+  const comparedOptions = compareSelection.kind
+    ? compareSelection.ids.map((id) => componentOptions[compareSelection.kind as ComponentKind].find((option) => option.id === id)).filter((option): option is ComponentOption => Boolean(option))
+    : [];
   return (
     <div className="page inner-page">
       <section className="content-width page-intro picker-intro">
@@ -444,23 +506,53 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
         <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>Лише сумісні з обраною деталлю</span></label>
       </div>
       <div className="content-width component-grid">
-        {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} onChange={onChange} />)}
+        {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} onChange={onChange} compareIds={compareSelection.ids} onToggleCompare={toggleCompare} />)}
         {visibleKinds.length === 0 && <div className="empty-filter">За цими фільтрами комплектуючих не знайдено. Спробуйте змінити запит.</div>}
       </div>
-      <div className="content-width picker-footer"><span><CheckCircle2 size={17} /> Обрано 3 з 3 деталей</span><div><button className="text-button" onClick={onReset}>Скинути</button><button className="primary-button" onClick={onContinue}>Перевірити сумісність <ArrowRight size={18} /></button></div></div>
+      {compareMessage && <div className="content-width compare-message" role="alert">{compareMessage}</div>}
+      {comparedOptions.length > 0 && (
+        <section className="content-width compare-panel">
+          <h2>Порівняння {compareSelection.kind ? componentLabels[compareSelection.kind].toLowerCase() : ''}</h2>
+          {comparedOptions.length === 2 ? (() => {
+            const [first, second] = comparedOptions;
+            const difference = formatPowerDifference(first, second, compareSelection.kind as ComponentKind);
+            const cheaper = first.price <= second.price ? first : second;
+            const valueText = difference.winner.price === cheaper.price
+              ? `Це краща потужність/оснащення за нижчу ціну (${formatPrice(difference.winner.price)}).`
+              : `Нижча ціна — ${cheaper.shortName} (${formatPrice(cheaper.price)}); орієнтуйтеся на співвідношення ціни та потреби.`;
+            return (
+              <>
+                <div className="compare-grid">
+                  {comparedOptions.map((option) => (
+                    <div className="compare-option" key={option.id}>
+                      <strong>{option.shortName}</strong>
+                      <span>{option.detail}</span>
+                      <b>{formatPrice(option.price)}</b>
+                    </div>
+                  ))}
+                </div>
+                <p className="compare-difference">{difference.text}</p>
+                <p className="compare-recommendation"><b>Краще обрати: {difference.winner.shortName}</b> — {valueText}</p>
+              </>
+            );
+          })() : <p className="compare-placeholder">Оберіть другу позицію тієї самої категорії.</p>}
+        </section>
+      )}
+      <div className="content-width picker-footer"><span><CheckCircle2 size={17} /> Обрано 3 з 3 деталей</span><div><button className="text-button" onClick={resetPicker}>Скинути</button><button className="primary-button" onClick={onContinue}>Перевірити сумісність <ArrowRight size={18} /></button></div></div>
       <button className="back-under" onClick={onBack}><ArrowLeft size={16} /> Назад</button>
     </div>
   );
 }
 
-type ComponentCardProps = { kind: ComponentKind; selectedId: string; choices: ComponentOption[]; onChange: (kind: ComponentKind, id: string) => void };
-function ComponentCard({ kind, selectedId, choices, onChange }: ComponentCardProps) {
+type ComponentCardProps = { kind: ComponentKind; selectedId: string; choices: ComponentOption[]; onChange: (kind: ComponentKind, id: string) => void; compareIds: string[]; onToggleCompare: (kind: ComponentKind, id: string) => void };
+function ComponentCard({ kind, selectedId, choices, onChange, compareIds, onToggleCompare }: ComponentCardProps) {
   const option = choices.find((choice) => choice.id === selectedId) ?? choices[0] ?? getComponent(kind, selectedId);
   const icon = kind === 'cpu' ? <Cpu size={20} /> : kind === 'gpu' ? <Monitor size={20} /> : <CircuitBoard size={20} />;
   const actionLabel = kind === 'motherboard' ? 'плату' : kind === 'cpu' ? 'CPU' : 'GPU';
   return (
     <article className="component-card">
       <div className="card-topline"><span className="component-icon">{icon}</span><span className="catalog-count">{choices.length} у каталозі</span></div>
+      <label className="compare-check"><input type="checkbox" checked={compareIds.includes(option.id)} onChange={() => onToggleCompare(kind, option.id)} /> Додати до порівняння</label>
       <span className="component-type">{kind === 'motherboard' ? 'ПЛАТА' : kind.toUpperCase()}</span>
       <h2>{componentLabels[kind]}</h2>
       <strong className="component-name">{option.shortName}</strong>
