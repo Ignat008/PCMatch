@@ -47,7 +47,24 @@ export const gpuParts = [
   { id: 'arc-a750', name: 'Intel Arc A750', shortName: 'Arc A750', brand: 'Intel', year: 2022, vram: '8 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 225, priceUah: 10500, estimated: false },
   { id: 'arc-a770', name: 'Intel Arc A770', shortName: 'Arc A770', brand: 'Intel', year: 2022, vram: '16 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 225, priceUah: 13900, estimated: false },
   { id: 'arc-b570', name: 'Intel Arc B570', shortName: 'Arc B570', brand: 'Intel', year: 2025, vram: '10 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 150, priceUah: 11900, estimated: true },
-  { id: 'arc-b580', name: 'Intel Arc B580', shortName: 'Arc B580', brand: 'Intel', year: 2025, vram: '12 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 190, priceUah: 14900, estimated: true }
+  { id: 'arc-b580', name: 'Intel Arc B580', shortName: 'Arc B580', brand: 'Intel', year: 2025, vram: '12 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 190, priceUah: 14900, estimated: true },
+  { id: 'gtx-1050-ti', name: 'NVIDIA GeForce GTX 1050 Ti', shortName: 'GTX 1050 Ti', brand: 'NVIDIA', year: 2016, vram: '4 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 75, priceUah: 4800, estimated: true },
+  { id: 'gtx-1060-6gb', name: 'NVIDIA GeForce GTX 1060 6 ГБ', shortName: 'GTX 1060 6 ГБ', brand: 'NVIDIA', year: 2016, vram: '6 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 120, priceUah: 5600, estimated: true },
+  { id: 'gtx-1070', name: 'NVIDIA GeForce GTX 1070', shortName: 'GTX 1070', brand: 'NVIDIA', year: 2016, vram: '8 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 150, priceUah: 7200, estimated: true },
+  { id: 'gtx-1080-ti', name: 'NVIDIA GeForce GTX 1080 Ti', shortName: 'GTX 1080 Ti', brand: 'NVIDIA', year: 2017, vram: '11 ГБ GDDR5X', pcie: 'PCIe 3.0', tdp: 250, priceUah: 9800, estimated: true },
+  { id: 'rtx-2060-super', name: 'NVIDIA GeForce RTX 2060 SUPER', shortName: 'RTX 2060 SUPER', brand: 'NVIDIA', year: 2019, vram: '8 ГБ GDDR6', pcie: 'PCIe 3.0', tdp: 175, priceUah: 11200, estimated: true },
+  { id: 'rtx-2080-super', name: 'NVIDIA GeForce RTX 2080 SUPER', shortName: 'RTX 2080 SUPER', brand: 'NVIDIA', year: 2019, vram: '8 ГБ GDDR6', pcie: 'PCIe 3.0', tdp: 250, priceUah: 17800, estimated: true },
+  { id: 'rtx-3070-ti', name: 'NVIDIA GeForce RTX 3070 Ti', shortName: 'RTX 3070 Ti', brand: 'NVIDIA', year: 2021, vram: '8 ГБ GDDR6X', pcie: 'PCIe 4.0', tdp: 290, priceUah: 19900, estimated: true },
+  { id: 'rtx-3080-ti', name: 'NVIDIA GeForce RTX 3080 Ti', shortName: 'RTX 3080 Ti', brand: 'NVIDIA', year: 2021, vram: '12 ГБ GDDR6X', pcie: 'PCIe 4.0', tdp: 350, priceUah: 32500, estimated: true },
+  { id: 'rtx-4060-ti-16gb', name: 'NVIDIA GeForce RTX 4060 Ti 16 ГБ', shortName: 'RTX 4060 Ti 16 ГБ', brand: 'NVIDIA', year: 2023, vram: '16 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 165, priceUah: 21900, estimated: false },
+  { id: 'rtx-4080', name: 'NVIDIA GeForce RTX 4080', shortName: 'RTX 4080', brand: 'NVIDIA', year: 2022, vram: '16 ГБ GDDR6X', pcie: 'PCIe 4.0', tdp: 320, priceUah: 46900, estimated: true },
+  { id: 'rx-550', name: 'AMD Radeon RX 550', shortName: 'RX 550', brand: 'AMD', year: 2017, vram: '4 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 50, priceUah: 2600, estimated: true },
+  { id: 'rx-570', name: 'AMD Radeon RX 570', shortName: 'RX 570', brand: 'AMD', year: 2017, vram: '4 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 150, priceUah: 3900, estimated: true },
+  { id: 'rx-580', name: 'AMD Radeon RX 580', shortName: 'RX 580', brand: 'AMD', year: 2017, vram: '8 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 185, priceUah: 5200, estimated: true },
+  { id: 'rx-590', name: 'AMD Radeon RX 590', shortName: 'RX 590', brand: 'AMD', year: 2018, vram: '8 ГБ GDDR5', pcie: 'PCIe 3.0', tdp: 225, priceUah: 5900, estimated: true },
+  { id: 'rx-6650xt', name: 'AMD Radeon RX 6650 XT', shortName: 'RX 6650 XT', brand: 'AMD', year: 2022, vram: '8 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 176, priceUah: 11900, estimated: false },
+  { id: 'rx-6750xt', name: 'AMD Radeon RX 6750 XT', shortName: 'RX 6750 XT', brand: 'AMD', year: 2022, vram: '12 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 250, priceUah: 16900, estimated: false },
+  { id: 'rx-6800', name: 'AMD Radeon RX 6800', shortName: 'RX 6800', brand: 'AMD', year: 2020, vram: '16 ГБ GDDR6', pcie: 'PCIe 4.0', tdp: 250, priceUah: 19900, estimated: true }
 ];
 
 export const cpuParts = [
@@ -79,7 +96,24 @@ export const cpuParts = [
   { id: 'i5-14600kf', name: 'Intel Core i5-14600KF', shortName: 'i5-14600KF', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', cores: '14 ядер / 20 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 12400, estimated: false },
   { id: 'ultra-5-245k', name: 'Intel Core Ultra 5 245K', shortName: 'Ultra 5 245K', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', cores: '14 ядер / 14 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 13900, estimated: true },
   { id: 'ultra-7-265k', name: 'Intel Core Ultra 7 265K', shortName: 'Ultra 7 265K', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', cores: '20 ядер / 20 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 18900, estimated: true },
-  { id: 'ultra-9-285k', name: 'Intel Core Ultra 9 285K', shortName: 'Ultra 9 285K', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', cores: '24 ядра / 24 потоки', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 24900, estimated: true }
+  { id: 'ultra-9-285k', name: 'Intel Core Ultra 9 285K', shortName: 'Ultra 9 285K', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', cores: '24 ядра / 24 потоки', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 24900, estimated: true },
+  { id: 'ryzen-2200g', name: 'AMD Ryzen 3 2200G', shortName: 'Ryzen 3 2200G', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '4 ядра / 4 потоки', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 2800, estimated: true },
+  { id: 'ryzen-2600', name: 'AMD Ryzen 5 2600', shortName: 'Ryzen 5 2600', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '6 ядер / 12 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 3100, estimated: true },
+  { id: 'ryzen-2700x', name: 'AMD Ryzen 7 2700X', shortName: 'Ryzen 7 2700X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '8 ядер / 16 потоків', tdp: 105, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 4200, estimated: true },
+  { id: 'ryzen-3100', name: 'AMD Ryzen 3 3100', shortName: 'Ryzen 3 3100', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '4 ядра / 8 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 2900, estimated: true },
+  { id: 'ryzen-3300x', name: 'AMD Ryzen 3 3300X', shortName: 'Ryzen 3 3300X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '4 ядра / 8 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 3300, estimated: true },
+  { id: 'ryzen-3800x', name: 'AMD Ryzen 7 3800X', shortName: 'Ryzen 7 3800X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '8 ядер / 16 потоків', tdp: 105, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 7400, estimated: true },
+  { id: 'ryzen-3950x', name: 'AMD Ryzen 9 3950X', shortName: 'Ryzen 9 3950X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '16 ядер / 32 потоки', tdp: 105, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 14500, estimated: true },
+  { id: 'ryzen-5600g', name: 'AMD Ryzen 5 5600G', shortName: 'Ryzen 5 5600G', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '6 ядер / 12 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 5500, estimated: false },
+  { id: 'ryzen-5600x', name: 'AMD Ryzen 5 5600X', shortName: 'Ryzen 5 5600X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '6 ядер / 12 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 6100, estimated: false },
+  { id: 'ryzen-5900x', name: 'AMD Ryzen 9 5900X', shortName: 'Ryzen 9 5900X', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', cores: '12 ядер / 24 потоки', tdp: 105, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 11500, estimated: true },
+  { id: 'i3-10100f', name: 'Intel Core i3-10100F', shortName: 'i3-10100F', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', cores: '4 ядра / 8 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 2700, estimated: true },
+  { id: 'i5-10400f', name: 'Intel Core i5-10400F', shortName: 'i5-10400F', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', cores: '6 ядер / 12 потоків', tdp: 65, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 4200, estimated: true },
+  { id: 'i7-10700k', name: 'Intel Core i7-10700K', shortName: 'i7-10700K', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', cores: '8 ядер / 16 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 3.0', priceUah: 8900, estimated: true },
+  { id: 'i5-11600k', name: 'Intel Core i5-11600K', shortName: 'i5-11600K', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', cores: '6 ядер / 12 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 6900, estimated: true },
+  { id: 'i9-11900k', name: 'Intel Core i9-11900K', shortName: 'i9-11900K', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', cores: '8 ядер / 16 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 4.0', priceUah: 12500, estimated: true },
+  { id: 'i5-12600k', name: 'Intel Core i5-12600K', shortName: 'i5-12600K', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', cores: '10 ядер / 16 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 8900, estimated: false },
+  { id: 'i7-12700k', name: 'Intel Core i7-12700K', shortName: 'i7-12700K', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', cores: '12 ядер / 20 потоків', tdp: 125, needsBiosCheck: true, pcie: 'PCIe 5.0', priceUah: 11900, estimated: false }
 ];
 
 export const motherboardParts = [
@@ -107,6 +141,18 @@ export const motherboardParts = [
   { id: 'z790m', name: 'Z790M', shortName: 'Z790M', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', formFactor: 'microATX', pcieGen: 'PCIe 5.0', priceUah: 11200, estimated: false },
   { id: 'z790', name: 'Z790', shortName: 'Z790', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', formFactor: 'ATX', pcieGen: 'PCIe 5.0', priceUah: 13900, estimated: false },
   { id: 'b860m', name: 'B860M', shortName: 'B860M', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', formFactor: 'microATX', pcieGen: 'PCIe 5.0', priceUah: 9800, estimated: true },
-  { id: 'z890', name: 'Z890', shortName: 'Z890', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', formFactor: 'ATX', pcieGen: 'PCIe 5.0', priceUah: 16900, estimated: true }
+  { id: 'z890', name: 'Z890', shortName: 'Z890', brand: 'Intel', socket: 'LGA1851', ramType: 'DDR5', formFactor: 'ATX', pcieGen: 'PCIe 5.0', priceUah: 16900, estimated: true },
+  { id: 'a320m', name: 'A320M', shortName: 'A320M', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', formFactor: 'microATX', pcieGen: 'PCIe 3.0', priceUah: 3200, estimated: true },
+  { id: 'b450', name: 'B450 ATX', shortName: 'B450 ATX', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 3.0', priceUah: 5100, estimated: true },
+  { id: 'x370', name: 'X370', shortName: 'X370', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 3.0', priceUah: 6200, estimated: true },
+  { id: 'b550e', name: 'B550E', shortName: 'B550E', brand: 'AMD', socket: 'AM4', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 4.0', priceUah: 10900, estimated: true },
+  { id: 'h510m', name: 'H510M', shortName: 'H510M', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'microATX', pcieGen: 'PCIe 4.0', priceUah: 3600, estimated: false },
+  { id: 'b560m', name: 'B560M', shortName: 'B560M', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'microATX', pcieGen: 'PCIe 4.0', priceUah: 5200, estimated: false },
+  { id: 'b560', name: 'B560 ATX', shortName: 'B560 ATX', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 4.0', priceUah: 6500, estimated: false },
+  { id: 'h570', name: 'H570', shortName: 'H570', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 4.0', priceUah: 7600, estimated: false },
+  { id: 'z590', name: 'Z590', shortName: 'Z590', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'ATX', pcieGen: 'PCIe 4.0', priceUah: 9800, estimated: false },
+  { id: 'h470m', name: 'H470M', shortName: 'H470M', brand: 'Intel', socket: 'LGA1200', ramType: 'DDR4', formFactor: 'microATX', pcieGen: 'PCIe 3.0', priceUah: 4500, estimated: true },
+  { id: 'h670m', name: 'H670M', shortName: 'H670M', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR4/DDR5', formFactor: 'microATX', pcieGen: 'PCIe 4.0', priceUah: 7200, estimated: false },
+  { id: 'z790e', name: 'Z790E', shortName: 'Z790E', brand: 'Intel', socket: 'LGA1700', ramType: 'DDR5', formFactor: 'ATX', pcieGen: 'PCIe 5.0', priceUah: 18900, estimated: true }
 ];
 

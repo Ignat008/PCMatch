@@ -410,17 +410,25 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
   const kinds: ComponentKind[] = ['cpu', 'gpu', 'motherboard'];
   const selectedCpu = getComponent('cpu', selected.cpu);
   const selectedMotherboard = getComponent('motherboard', selected.motherboard);
-  const filteredOptions = (kind: ComponentKind): ComponentOption[] => componentOptions[kind].filter((option) => {
-    const searchMatch = `${componentLabels[kind]} ${option.name} ${option.detail}`.toLowerCase().includes(search.trim().toLowerCase());
-    const brandMatch = brand === 'all' || option.brand === brand;
-    const socketMatch = socket === 'all' || option.socket === socket || option.socket === '—';
-    let compatibilityMatch = true;
-    if (compatibleOnly) {
-      if (kind === 'cpu') compatibilityMatch = option.socket === selectedMotherboard.socket;
-      if (kind === 'motherboard') compatibilityMatch = option.socket === selectedCpu.socket;
-    }
-    return searchMatch && brandMatch && socketMatch && compatibilityMatch;
-  });
+  const filteredOptions = (kind: ComponentKind): ComponentOption[] => {
+    const seenIds = new Set<string>();
+    const seenNames = new Set<string>();
+    return componentOptions[kind].filter((option) => {
+      const normalizedName = option.name.trim().toLowerCase();
+      if (seenIds.has(option.id) || seenNames.has(normalizedName)) return false;
+      seenIds.add(option.id);
+      seenNames.add(normalizedName);
+      const searchMatch = `${componentLabels[kind]} ${option.name} ${option.detail}`.toLowerCase().includes(search.trim().toLowerCase());
+      const brandMatch = brand === 'all' || option.brand === brand;
+      const socketMatch = socket === 'all' || option.socket === socket || option.socket === '—';
+      let compatibilityMatch = true;
+      if (compatibleOnly) {
+        if (kind === 'cpu') compatibilityMatch = option.socket === selectedMotherboard.socket;
+        if (kind === 'motherboard') compatibilityMatch = option.socket === selectedCpu.socket;
+      }
+      return searchMatch && brandMatch && socketMatch && compatibilityMatch;
+    });
+  };
   const visibleKinds = kinds.filter((kind) => filteredOptions(kind).length > 0);
   return (
     <div className="page inner-page">
@@ -432,7 +440,7 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
       <div className="content-width toolbar">
         <label className="search-box"><Search size={20} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Пошук комплектуючих" /></label>
         <label className="filter-select"><select value={brand} onChange={(event) => setBrand(event.target.value)}><option value="all">Бренд: всі</option><option value="NVIDIA">NVIDIA</option><option value="AMD">AMD</option><option value="Intel">Intel</option></select><ChevronDown size={16} /></label>
-        <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">Сокет: всі</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
+        <label className="filter-select"><select value={socket} onChange={(event) => setSocket(event.target.value)}><option value="all">Сокет: всі</option><option value="AM4">AM4</option><option value="AM5">AM5</option><option value="LGA1200">LGA1200</option><option value="LGA1700">LGA1700</option><option value="LGA1851">LGA1851</option></select><ChevronDown size={16} /></label>
         <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>Лише сумісні з обраною деталлю</span></label>
       </div>
       <div className="content-width component-grid">
