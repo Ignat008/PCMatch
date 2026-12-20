@@ -811,3 +811,225 @@ body::before {
     transform: none;
   }
 }
+
+/* Illustration-only motion: hero PC schematic */
+.hardware-visual {
+  --hardware-x: 0px;
+  --hardware-y: 0px;
+  perspective: 900px;
+}
+.hardware-visual .pc-schematic {
+  transform: translate3d(var(--hardware-x), var(--hardware-y), 0) scale(.92);
+  transform-origin: 50% 58%;
+  transition: transform .28s cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+  opacity: 0;
+}
+.hardware-visual.is-visible .pc-schematic {
+  animation: hardwareEntry .82s cubic-bezier(.2,.75,.25,1) .08s both;
+}
+.hardware-visual.is-visible .pcb-board {
+  animation: boardEntry .68s cubic-bezier(.2,.75,.25,1) .16s both;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible .cpu-die {
+  animation: cpuEntry .58s cubic-bezier(.2,.75,.25,1) .38s both;
+  transform-origin: 304px 150px;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible .ram-slots {
+  animation: detailEntry .46s cubic-bezier(.2,.75,.25,1) .46s both;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible .pcie-slots {
+  animation: detailEntry .46s cubic-bezier(.2,.75,.25,1) .52s both;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible #gpu-card {
+  animation: gpuSlotEntry .78s cubic-bezier(.2,.75,.25,1) .62s both;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible .leds,
+.hardware-visual.is-visible .slot-leds {
+  animation: ledEntry .46s cubic-bezier(.2,.75,.25,1) .82s both;
+  will-change: opacity;
+}
+.hardware-visual.is-visible .gpu-fan .fan-blades {
+  animation: gpuFanLeft 3.8s linear .9s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+}
+.hardware-visual.is-visible #gpu-fan-right .fan-blades {
+  animation-name: gpuFanRight;
+  animation-duration: 4.6s;
+  animation-delay: 1.12s;
+}
+.hardware-visual.is-visible .pcb-trace {
+  stroke-dashoffset: 28;
+  animation: traceCurrent 3.2s linear .9s infinite;
+  will-change: stroke-dashoffset;
+}
+.hardware-visual.is-visible .trace-b {
+  animation-duration: 4.1s;
+  animation-delay: 1.15s;
+}
+.hardware-visual.is-visible .trace-c {
+  animation-duration: 3.6s;
+  animation-delay: 1.35s;
+}
+.hardware-visual.is-visible .data-links {
+  stroke-dashoffset: 0;
+  animation: dataLinkFlow 4.6s linear 1.2s infinite;
+  will-change: stroke-dashoffset;
+}
+.hardware-visual.is-visible .slot-leds circle {
+  animation: slotLedPulse 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--slot-index, 0) * 180ms);
+  will-change: opacity;
+}
+.hardware-visual.is-visible .slot-leds circle:nth-child(2) { animation-delay: .18s; }
+.hardware-visual.is-visible .slot-leds circle:nth-child(3) { animation-delay: .36s; }
+.hardware-visual.is-visible .slot-leds circle:nth-child(4) { animation-delay: .54s; }
+.hardware-visual.is-visible .slot-leds circle:nth-child(5) { animation-delay: .72s; }
+.hardware-visual.is-visible .leds circle {
+  animation: ledBlink 2.8s ease-in-out infinite;
+  will-change: opacity;
+}
+.hardware-visual.is-visible .leds circle:nth-child(2) { animation-delay: .35s; }
+.hardware-visual.is-visible .leds circle:nth-child(3) { animation-delay: .7s; }
+.hardware-visual.is-visible #cpu-chip {
+  animation:
+    cpuEntry .58s cubic-bezier(.2,.75,.25,1) .38s both,
+    cpuBreath 3.6s ease-in-out 1.1s infinite;
+  will-change: transform, opacity;
+}
+.hardware-visual.is-visible .power-rail {
+  stroke-dasharray: 18 10;
+  animation: pcbPowerRail 3.8s linear 1s infinite;
+  will-change: stroke-dashoffset;
+}
+.hardware-visual.is-paused .pcb-trace,
+.hardware-visual.is-paused .data-links,
+.hardware-visual.is-paused .gpu-fan .fan-blades,
+.hardware-visual.is-paused .leds circle,
+.hardware-visual.is-paused .slot-leds circle,
+.hardware-visual.is-paused .power-rail {
+  animation-play-state: paused;
+}
+
+.hardware-visual .pcb-board {
+  transition: transform .28s cubic-bezier(.2,.75,.25,1);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.hardware-visual .cpu-die,
+.hardware-visual #ram-slots,
+.hardware-visual #pcie-slots,
+.hardware-visual #gpu-card {
+  transition: transform .28s cubic-bezier(.2,.75,.25,1);
+  transform-origin: center;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hardware-visual:hover .pcb-board {
+    transform: translate3d(-2px, -1px, 0);
+  }
+  .hardware-visual:hover #ram-slots,
+  .hardware-visual:hover #pcie-slots {
+    transform: translate3d(2px, -2px, 0);
+  }
+  .hardware-visual:hover #cpu-chip {
+    transform: translate3d(-1px, -2px, 0);
+  }
+  .hardware-visual:hover #gpu-card {
+    transform: translate3d(3px, 2px, 0);
+  }
+}
+
+@keyframes hardwareEntry {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(.92); }
+  100% { opacity: 1; transform: translate3d(var(--hardware-x), var(--hardware-y), 0) scale(1); }
+}
+@keyframes boardEntry {
+  0% { opacity: 0; transform: translateY(12px) scale(.985); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes cpuEntry {
+  0% { opacity: 0; transform: translateY(8px) scale(.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes detailEntry {
+  0% { opacity: 0; transform: translateY(7px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes gpuSlotEntry {
+  0% { opacity: 0; transform: translate(132px, 278px) scale(.94); }
+  68% { opacity: 1; }
+  100% { opacity: 1; transform: translate(132px, 238px) scale(1); }
+}
+@keyframes ledEntry {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes gpuFanLeft { to { transform: rotate(360deg); } }
+@keyframes gpuFanRight { to { transform: rotate(-360deg); } }
+@keyframes traceCurrent { to { stroke-dashoffset: -28; } }
+@keyframes dataLinkFlow { to { stroke-dashoffset: -32; } }
+@keyframes slotLedPulse {
+  45% { opacity: .28; }
+  70% { opacity: 1; }
+}
+@keyframes ledBlink {
+  45% { opacity: .32; }
+  70% { opacity: 1; }
+}
+@keyframes cpuBreath {
+  50% { opacity: .82; }
+}
+@keyframes pcbPowerRail { to { stroke-dashoffset: -56; } }
+
+@media (hover: none), (max-width: 680px) {
+  .hardware-visual .pc-schematic {
+    transform: none;
+    transition: none;
+  }
+  .hardware-visual.is-visible #gpu-card {
+    animation: gpuSlotEntryMobile .62s cubic-bezier(.2,.75,.25,1) .42s both;
+  }
+  @keyframes gpuSlotEntryMobile {
+    0% { opacity: 0; transform: translate(132px, 258px); }
+    100% { opacity: 1; transform: translate(132px, 238px); }
+  }
+  .hardware-visual.is-visible .pcb-trace {
+    animation-duration: 4.8s;
+  }
+  .hardware-visual.is-visible .data-links {
+    animation-duration: 6s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hardware-visual .pc-schematic,
+  .hardware-visual.is-visible .pc-schematic,
+  .hardware-visual.is-visible .pcb-board,
+  .hardware-visual.is-visible .cpu-die,
+  .hardware-visual.is-visible .ram-slots,
+  .hardware-visual.is-visible .pcie-slots,
+  .hardware-visual.is-visible #gpu-card,
+  .hardware-visual.is-visible .leds,
+  .hardware-visual.is-visible .slot-leds {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hardware-visual.is-visible .gpu-fan .fan-blades,
+  .hardware-visual.is-visible .pcb-trace,
+  .hardware-visual.is-visible .data-links,
+  .hardware-visual.is-visible .slot-leds circle,
+  .hardware-visual.is-visible .leds circle,
+  .hardware-visual.is-visible .power-rail {
+    animation: none !important;
+  }
+}

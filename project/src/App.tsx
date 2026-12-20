@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -592,8 +592,50 @@ function HomePage({ onStart }: { onStart: () => void }) {
 }
 
 function HardwareIllustration() {
+  const illustrationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const illustration = illustrationRef.current;
+    if (!illustration) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          illustration.classList.toggle('is-visible', entry.isIntersecting);
+          illustration.classList.toggle('is-paused', !entry.isIntersecting);
+        });
+      },
+      { threshold: 0.2 },
+    );
+
+    observer.observe(illustration);
+    return () => observer.disconnect();
+  }, []);
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (window.matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return;
+    const illustration = event.currentTarget;
+    const rect = illustration.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    illustration.style.setProperty('--hardware-x', `${x * 5}px`);
+    illustration.style.setProperty('--hardware-y', `${y * 4}px`);
+  };
+
+  const resetPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty('--hardware-x', '0px');
+    event.currentTarget.style.setProperty('--hardware-y', '0px');
+  };
+
   return (
-    <div className="hardware-visual" role="img" aria-label={activeLanguage === 'ua' ? 'Схема відеокарти та материнської плати' : 'Graphics card and motherboard schematic'}>
+    <div
+      ref={illustrationRef}
+      className="hardware-visual is-visible"
+      role="img"
+      aria-label={activeLanguage === 'ua' ? 'Схема відеокарти та материнської плати' : 'Graphics card and motherboard schematic'}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+    >
       <svg className="pc-schematic" viewBox="0 0 620 430" aria-hidden="true">
         <defs>
           <linearGradient id="pcbFill" x1="0" y1="0" x2="1" y2="1">
@@ -611,12 +653,21 @@ function HardwareIllustration() {
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
-        <rect x="62" y="36" width="408" height="322" rx="18" fill="url(#pcbFill)" stroke="#657da8" strokeOpacity=".42" />
-        <path className="pcb-trace trace-a" d="M92 92H176V132H218V92H332V176H410" />
-        <path className="pcb-trace trace-b" d="M86 272H150V226H244V278H360V246H438" />
-        <path className="pcb-trace trace-c" d="M145 326V292H202V246H298V196H382" />
-        <path d="M102 69H270M102 80H238" stroke="#87a8dc" strokeOpacity=".18" />
-        <g className="cpu-die" transform="translate(246 92)">
+        <g id="pcb-board" className="pcb-board">
+          <rect x="62" y="36" width="408" height="322" rx="18" fill="url(#pcbFill)" stroke="#657da8" strokeOpacity=".42" />
+          <path className="pcb-trace trace-a" d="M92 92H176V132H218V92H332V176H410" />
+          <path className="pcb-trace trace-b" d="M86 272H150V226H244V278H360V246H438" />
+          <path className="pcb-trace trace-c" d="M145 326V292H202V246H298V196H382" />
+          <path d="M102 69H270M102 80H238" stroke="#87a8dc" strokeOpacity=".18" />
+        </g>
+        <g id="pcie-slots" className="pcie-slots">
+          <rect x="132" y="198" width="242" height="12" rx="3" fill="#0a101b" stroke="#8fa8d1" strokeOpacity=".68" />
+          <rect x="132" y="218" width="218" height="12" rx="3" fill="#0a101b" stroke="#8fa8d1" strokeOpacity=".68" />
+          <g className="slot-leds">
+            {[0, 1, 2, 3, 4].map((slot) => <circle key={slot} cx={150 + slot * 42} cy="204" r="2.2" fill="#56dfb4" />)}
+          </g>
+        </g>
+        <g id="cpu-chip" className="cpu-die" transform="translate(246 92)">
           <rect width="116" height="116" rx="12" fill="#111827" stroke="#7f9dc9" strokeWidth="2" />
           <rect x="18" y="18" width="80" height="80" rx="7" fill="#1a2639" stroke="#89a8df" />
           <rect x="32" y="32" width="52" height="52" rx="4" fill="#080d16" stroke="#56e0b4" strokeOpacity=".75" />
@@ -626,15 +677,15 @@ function HardwareIllustration() {
             <circle cx="42" cy="74" r="2" /><circle cx="58" cy="74" r="2" /><circle cx="74" cy="74" r="2" />
           </g>
         </g>
-        <g className="ram-slots" transform="translate(374 74)">
+        <g id="ram-slots" className="ram-slots" transform="translate(374 74)">
           {[0, 1, 2, 3].map((slot) => (
             <rect key={slot} x={slot * 18} y="0" width="10" height="100" rx="2" fill="#0a101b" stroke="#7d96c1" strokeOpacity=".7" />
           ))}
         </g>
-        <g className="gpu-card" transform="translate(132 238)">
+        <g id="gpu-card" className="gpu-card" transform="translate(132 238)">
           <rect width="286" height="132" rx="12" fill="#101827" stroke="#809dc9" strokeWidth="2" />
           <rect x="18" y="18" width="250" height="96" rx="8" fill="#080d16" stroke="#536a91" />
-          <g className="gpu-fan fan-left" transform="translate(82 66)">
+          <g id="gpu-fan-left" className="gpu-fan fan-left" transform="translate(82 66)">
             <circle r="42" fill="#101827" stroke="#7892bd" strokeWidth="2" />
             <g className="fan-blades" fill="#86a7d5" opacity=".66">
               <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" />
@@ -643,7 +694,7 @@ function HardwareIllustration() {
             </g>
             <circle r="7" fill="#56dfb4" filter="url(#cyanGlow)" />
           </g>
-          <g className="gpu-fan fan-right" transform="translate(204 66)">
+          <g id="gpu-fan-right" className="gpu-fan fan-right" transform="translate(204 66)">
             <circle r="42" fill="#101827" stroke="#7892bd" strokeWidth="2" />
             <g className="fan-blades" fill="#86a7d5" opacity=".66">
               <path d="M0-36C20-33 29-16 18-3C8 8-8 11-15 2C-24-9-17-28 0-36Z" />
@@ -653,8 +704,13 @@ function HardwareIllustration() {
             <circle r="7" fill="#56dfb4" filter="url(#cyanGlow)" />
           </g>
         </g>
-        <g className="leds">
+        <g id="pcb-leds" className="leds">
           <circle cx="438" cy="102" r="4" fill="#56dfb4" /><circle cx="438" cy="118" r="4" fill="#56dfb4" /><circle cx="438" cy="134" r="4" fill="#56dfb4" />
+        </g>
+        <g id="data-links" className="data-links" fill="none" stroke="#65d9bf" strokeWidth="2" strokeLinecap="round" strokeDasharray="7 9">
+          <path d="M304 162C318 176 321 204 304 238" />
+          <path d="M358 150C404 168 432 216 388 258" />
+          <path d="M304 208C256 226 226 246 210 238" />
         </g>
         <path className="power-rail" d="M132 372H470" stroke="url(#cyanEdge)" strokeWidth="3" />
       </svg>
