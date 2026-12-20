@@ -58,6 +58,66 @@ const extractPrice = (text: string): number | null => {
 
 export const getCachedRozetkaPrices = (): Record<string, RozetkaPrice> => readCache();
 
+export const fetchRozetkaModelPrice = async (
+  kind: RozetkaCatalogItem['kind'],
+  item: RozetkaCatalogItem,
+): Promise<RozetkaPriceResult> => {
+  const cached = readCache();
+  const key = `${kind}:${item.id}`;
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+    const response = await fetch(`/rozetka/search/?text=${encodeURIComponent(item.shortName)}`, {
+      signal: controller.signal,
+    });
+    window.clearTimeout(timeoutId);
+    if (!response.ok) throw new Error(`Rozetka status ${response.status}`);
+    const html = await response.text();
+    const fragment = new DOMParser().parseFromString(html, 'text/html');
+    const needle = normalize(item.shortName);
+    const prices: number[] = [];
+
+    fragment.querySelectorAll('a[href*="/p"]').forEach((link) => {
+      const title = `${link.getAttribute('title') ?? ''} ${link.textContent ?? ''}`.trim();
+      if (!normalize(title).includes(needle)) return;
+      let parent = link.parentElement;
+      let cardText = '';
+      for (let index = 0; index < 6 && parent; index += 1, parent = parent.parentElement) {
+        cardText = parent.textContent ?? '';
+        if (cardText.includes('₴')) break;
+      }
+      const price = extractPrice(cardText);
+      if (price) prices.push(price);
+    });
+
+    const uniquePrices = [...new Set(prices)].slice(0, 8);
+    if (uniquePrices.length === 0) {
+      return {
+        prices: cached,
+        status: 'fallback',
+        message: 'Ціна недоступна: точну модель у Rozetka не знайдено. Показано останню збережену ціну.',
+      };
+    }
+    const average = Math.round(uniquePrices.reduce((sum, price) => sum + price, 0) / uniquePrices.length);
+    const nextPrices = {
+      ...cached,
+      [key]: { value: average, updatedAt: new Date().toISOString() },
+    };
+    writeCache(nextPrices);
+    return {
+      prices: nextPrices,
+      status: 'live',
+      message: `Середня ціна Rozetka за ${uniquePrices.length} пропозицій`,
+    };
+  } catch {
+    return {
+      prices: cached,
+      status: 'fallback',
+      message: 'Ціна недоступна: запит до Rozetka не вдався. Показано останню збережену ціну.',
+    };
+  }
+};
+
 export const fetchRozetkaPrices = async (items: RozetkaCatalogItem[]): Promise<RozetkaPriceResult> => {
   const cached = readCache();
   const nextPrices: Record<string, RozetkaPrice> = { ...cached };

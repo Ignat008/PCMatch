@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { gpuParts, cpuParts, motherboardParts } from './data/parts';
 import {
-  fetchRozetkaPrices,
+  fetchRozetkaModelPrice,
   getCachedRozetkaPrices,
   type RozetkaCatalogItem,
   type RozetkaPrice,
@@ -317,21 +317,29 @@ function App() {
   });
 
   useEffect(() => {
-    const catalogItems: RozetkaCatalogItem[] = [
-      ...cpuParts.map((item) => ({ kind: 'cpu' as const, id: item.id, name: item.name, shortName: item.shortName })),
-      ...gpuParts.map((item) => ({ kind: 'gpu' as const, id: item.id, name: item.name, shortName: item.shortName })),
-      ...motherboardParts.map((item) => ({ kind: 'motherboard' as const, id: item.id, name: item.name, shortName: item.shortName })),
-    ];
     let active = true;
-    fetchRozetkaPrices(catalogItems).then((result) => {
+    const selectedItems: RozetkaCatalogItem[] = [
+      { kind: 'cpu', ...cpuParts.find((item) => item.id === selected.cpu)! },
+      { kind: 'gpu', ...gpuParts.find((item) => item.id === selected.gpu)! },
+      { kind: 'motherboard', ...motherboardParts.find((item) => item.id === selected.motherboard)! },
+    ];
+    Promise.all(selectedItems.map((item) => fetchRozetkaModelPrice(item.kind, item))).then((results) => {
       if (!active) return;
-      setRozetkaPrices(result.prices);
-      setRozetkaStatus(result);
+      const prices = results.reduce((all, result) => ({ ...all, ...result.prices }), rozetkaPrices);
+      setRozetkaPrices(prices);
+      setRozetkaStatus(results.find((result) => result.status === 'live') ?? results[0]);
+    }).catch(() => {
+      if (!active) return;
+      setRozetkaStatus({
+        prices: rozetkaPrices,
+        status: 'fallback',
+        message: 'Ціна недоступна: запит до Rozetka не вдався. Показано останню збережену ціну.',
+      });
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [selected.cpu, selected.gpu, selected.motherboard]);
 
   const getLiveComponent = (kind: ComponentKind, id: string): ComponentOption => {
     const option = getComponent(kind, id);
