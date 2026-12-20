@@ -536,3 +536,278 @@ body::before {
 .compatibility-notice-details[hidden] { display: none; }
 .compatibility-notice-details h3 { margin: 0 0 3px; font-size: 12px; line-height: 1.4; letter-spacing: 0; }
 .compatibility-notice .compatibility-notice-details p { margin: 0; color: inherit; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+
+/* Taste Skill: cyan PCB system and motion */
+:root {
+  --blue: #51dbc1;
+  --blue-dark: #31b99e;
+  --blue-soft: rgba(81, 219, 193, .11);
+  --cyan: #51dbc1;
+  --cyan-bright: #86f1d5;
+  --violet: #7a8cff;
+  --line: rgba(154, 216, 205, .15);
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .55s cubic-bezier(.2,.75,.25,1), transform .55s cubic-bezier(.2,.75,.25,1);
+  transition-delay: calc(var(--reveal-index, 0) * 55ms);
+}
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pc-schematic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .28));
+}
+.hero-copy { position: relative; z-index: 6; }
+.hero-copy .primary-button { position: relative; z-index: 7; pointer-events: auto; }
+.hardware-visual { z-index: 2; }
+.pcb-trace {
+  fill: none;
+  stroke: #70d8c3;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-opacity: .42;
+  stroke-dasharray: 5 9;
+  animation: pcbCurrent 3.8s linear infinite;
+}
+.trace-b { animation-delay: -1.2s; stroke: #7f9cff; }
+.trace-c { animation-delay: -2.1s; }
+.cpu-die { filter: drop-shadow(0 8px 15px rgba(74, 221, 191, .08)); }
+.gpu-fan .fan-blades { transform-box: fill-box; transform-origin: center; animation: fanSpin 3.2s linear infinite; }
+.gpu-fan.fan-right .fan-blades { animation-direction: reverse; animation-duration: 3.8s; }
+.leds circle { animation: ledPulse 2.4s ease-in-out infinite; }
+.leds circle:nth-child(2) { animation-delay: .45s; }
+.leds circle:nth-child(3) { animation-delay: .9s; }
+.power-rail { stroke-dasharray: 18 10; animation: pcbCurrent 2.8s linear infinite; }
+@keyframes pcbCurrent { to { stroke-dashoffset: -28; } }
+@keyframes fanSpin { to { transform: rotate(360deg); } }
+@keyframes ledPulse { 50% { opacity: .38; transform: scale(.72); } }
+
+.build-schematic {
+  width: min(1238px, calc(100% - 80px));
+  margin: 18px auto 0;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, rgba(81, 219, 193, .025) 1px, transparent 1px),
+    linear-gradient(rgba(81, 219, 193, .025) 1px, transparent 1px),
+    rgba(15, 20, 29, .88);
+  background-size: 18px 18px;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+}
+.schematic-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #aebdc8;
+  font-size: 12px;
+  font-weight: 700;
+}
+.schematic-led { display: inline-flex; align-items: center; gap: 7px; color: #8fbaa9; }
+.schematic-led i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px rgba(81, 219, 193, .85);
+  animation: ledPulse 2.2s ease-in-out infinite;
+}
+.schematic-board {
+  min-height: 112px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  gap: 38px;
+  padding: 8px 28px 2px;
+}
+.schematic-slot {
+  min-width: 0;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  position: relative;
+  padding: 8px 12px;
+  border: 1px solid rgba(129, 198, 184, .13);
+  border-radius: 9px;
+  background: rgba(7, 11, 17, .42);
+  overflow: hidden;
+  animation: slotInsert .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.schematic-slot::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 6px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(81, 219, 193, .55), transparent);
+  transform: scaleX(.3);
+  animation: slotRail 2.8s ease-in-out infinite;
+}
+.slot-pin {
+  width: 5px;
+  height: 42px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, #71cdb6 0 3px, transparent 3px 6px);
+  opacity: .7;
+}
+.slot-name {
+  min-width: 0;
+  color: #dce8e5;
+  font-size: 12px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: slotInsertName .38s cubic-bezier(.2,.75,.25,1) both;
+}
+.slot-link {
+  position: absolute;
+  right: -31px;
+  width: 24px;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(81, 219, 193, .62);
+  opacity: .48;
+}
+.schematic-types {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 26px;
+  margin-top: -2px;
+}
+.schematic-types > span {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .018);
+}
+.hardware-glyph {
+  width: 41px;
+  height: 41px;
+  flex: 0 0 auto;
+  fill: rgba(81, 219, 193, .05);
+  stroke: #70d8c3;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.component-icon .hardware-glyph { width: 23px; height: 23px; }
+.schematic-types .hardware-glyph { width: 15px; height: 15px; }
+.hardware-glyph-gpu { stroke: #86a6ff; }
+.hardware-glyph-motherboard { stroke: #70d8c3; }
+.hardware-glyph-ram { stroke: #9dcfff; }
+.glyph-pins { stroke: #86a6ff; stroke-width: 1.4; }
+@keyframes slotInsert { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes slotInsertName { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@keyframes slotRail { 50% { transform: scaleX(1); opacity: .7; } }
+
+.component-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.component-card:hover {
+  transform: perspective(800px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-4px);
+}
+.component-price {
+  animation: priceReveal .32s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes priceReveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.compatibility-led {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(81, 219, 193, .72);
+  animation: ledPulse 1.9s ease-in-out infinite;
+}
+.compatibility-led-warning { background: #e8c66d; box-shadow: 0 0 10px rgba(232, 198, 109, .62); }
+.compatibility-led-error { background: #ff7f91; box-shadow: 0 0 10px rgba(255, 127, 145, .62); }
+.compatibility-led-success { background: #51dbc1; }
+.compatibility-led-info { background: #7a8cff; box-shadow: 0 0 10px rgba(122, 140, 255, .62); }
+
+.primary-button,
+.outline-button,
+.change-select,
+.filter-select,
+.compatibility-toggle,
+.locale-switch button,
+.main-nav button {
+  transition: transform .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.primary-button:active,
+.outline-button:active,
+.locale-switch button:active { transform: scale(.97); }
+.change-select:focus-within,
+.filter-select:focus-within,
+.compatibility-toggle:focus-within,
+.search-box:focus-within {
+  border-color: rgba(81, 219, 193, .48);
+  box-shadow: 0 0 0 3px rgba(81, 219, 193, .08);
+}
+
+@media (max-width: 900px) {
+  .build-schematic { width: min(100% - 40px, 700px); }
+  .schematic-board { gap: 12px; padding-inline: 8px; }
+  .slot-name { max-width: 92px; }
+}
+
+@media (max-width: 680px) {
+  .build-schematic { width: calc(100% - 32px); }
+  .schematic-board {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    min-height: 0;
+  }
+  .schematic-slot { min-height: 72px; }
+  .slot-link { display: none; }
+  .schematic-types { justify-content: center; margin-top: 6px; }
+  .component-card { transform: none; }
+  .component-card:hover { transform: translateY(-2px); }
+  .pc-schematic { opacity: .88; }
+}
+
+@media (max-width: 375px) {
+  .build-schematic { width: calc(100% - 28px); }
+  .schematic-slot { min-height: 66px; }
+  .slot-name { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+  }
+  .component-card,
+  .component-card:hover {
+    transform: none;
+  }
+}
