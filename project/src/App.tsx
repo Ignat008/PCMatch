@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +17,13 @@ import {
   X,
 } from 'lucide-react';
 import { gpuParts, cpuParts, motherboardParts } from './data/parts';
+import {
+  fetchRozetkaPrices,
+  getCachedRozetkaPrices,
+  type RozetkaCatalogItem,
+  type RozetkaPrice,
+  type RozetkaPriceResult,
+} from './services/rozetkaPrices';
 
 type Screen = 'home' | 'picker' | 'result' | 'saved';
 type ComponentKind = 'cpu' | 'gpu' | 'motherboard';
@@ -133,6 +140,19 @@ const defaultSelection: SelectedComponents = {
 };
 
 const formatPrice = (price: number): string => `${new Intl.NumberFormat('uk-UA').format(price)} ₴`;
+const formatPriceUpdate = (value: RozetkaPrice | undefined, status: RozetkaPriceResult): string => {
+  if (value) {
+    const date = new Date(value.updatedAt).toLocaleDateString('uk-UA', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+    return `Оновлено: ${date}`;
+  }
+  return status.status === 'fallback'
+    ? 'Fallback: остання ціна каталогу'
+    : 'Очікується оновлення Rozetka';
+};
 
 const getPcieGeneration = (pcie: string): number =>
   Number(pcie.match(/PCIe\s+(\d+(?:\.\d+)?)/)?.[1] ?? 0);
@@ -287,11 +307,41 @@ function App() {
   const [savedBuild, setSavedBuild] = useState<SavedBuild | null>(() => readSavedBuild());
   const [selected, setSelected] = useState<SelectedComponents>(() => readSavedBuild()?.components ?? defaultSelection);
   const [savedNotice, setSavedNotice] = useState<boolean>(false);
+  const [rozetkaPrices, setRozetkaPrices] = useState<Record<string, RozetkaPrice>>(() => getCachedRozetkaPrices());
+  const [rozetkaStatus, setRozetkaStatus] = useState<RozetkaPriceResult>({
+    prices: getCachedRozetkaPrices(),
+    status: Object.keys(getCachedRozetkaPrices()).length > 0 ? 'fallback' : 'fallback',
+    message: Object.keys(getCachedRozetkaPrices()).length > 0
+      ? 'Показано останню збережену ціну.'
+      : 'Ціна з поточного каталогу. Очікується оновлення Rozetka.',
+  });
 
+  useEffect(() => {
+    const catalogItems: RozetkaCatalogItem[] = [
+      ...cpuParts.map((item) => ({ kind: 'cpu' as const, id: item.id, name: item.name, shortName: item.shortName })),
+      ...gpuParts.map((item) => ({ kind: 'gpu' as const, id: item.id, name: item.name, shortName: item.shortName })),
+      ...motherboardParts.map((item) => ({ kind: 'motherboard' as const, id: item.id, name: item.name, shortName: item.shortName })),
+    ];
+    let active = true;
+    fetchRozetkaPrices(catalogItems).then((result) => {
+      if (!active) return;
+      setRozetkaPrices(result.prices);
+      setRozetkaStatus(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getLiveComponent = (kind: ComponentKind, id: string): ComponentOption => {
+    const option = getComponent(kind, id);
+    const live = rozetkaPrices[`${kind}:${id}`];
+    return live ? { ...option, price: live.value } : option;
+  };
   const selectedItems: Record<ComponentKind, ComponentOption> = {
-    cpu: getComponent('cpu', selected.cpu),
-    gpu: getComponent('gpu', selected.gpu),
-    motherboard: getComponent('motherboard', selected.motherboard),
+    cpu: getLiveComponent('cpu', selected.cpu),
+    gpu: getLiveComponent('gpu', selected.gpu),
+    motherboard: getLiveComponent('motherboard', selected.motherboard),
   };
   const total = selectedItems.cpu.price + selectedItems.gpu.price + selectedItems.motherboard.price;
   const compatibility = checkCompatibility(
@@ -335,7 +385,7 @@ function App() {
       <Header screen={screen} menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((current) => !current)} onNavigate={navigate} />
       <main>
         {screen === 'home' && <HomePage onStart={() => navigate('picker')} />}
-        {screen === 'picker' && <PickerPage selected={selected} onChange={updateSelection} onContinue={() => navigate('result')} onBack={() => navigate('home')} onReset={resetSelection} />}
+        {screen === 'picker' && <PickerPage selected={selected} rozetkaPrices={rozetkaPrices} rozetkaStatus={rozetkaStatus} onChange={updateSelection} onContinue={() => navigate('result')} onBack={() => navigate('home')} onReset={resetSelection} />}
         {screen === 'result' && <ResultPage selectedItems={selectedItems} total={total} compatibility={compatibility} savedNotice={savedNotice} onBack={() => navigate('picker')} onSave={saveBuild} />}
         {screen === 'saved' && <SavedPage savedBuild={savedBuild} isCompatible={compatibility.isCompatible} onOpen={openSavedBuild} onNew={() => { resetSelection(); navigate('picker'); }} />}
       </main>
@@ -400,7 +450,15 @@ function Step({ number, title, text }: StepProps) {
   return <div className="step-item"><span className="step-number">{number}</span><div><strong>{title}</strong><span>{text}</span></div></div>;
 }
 
-type PickerPageProps = { selected: SelectedComponents; onChange: (kind: ComponentKind, id: string) => void; onContinue: () => void; onBack: () => void; onReset: () => void };
+type PickerPageProps = {
+  selected: SelectedComponents;
+  rozetkaPrices: Record<string, RozetkaPrice>;
+  rozetkaStatus: RozetkaPriceResult;
+  onChange: (kind: ComponentKind, id: string) => void;
+  onContinue: () => void;
+  onBack: () => void;
+  onReset: () => void;
+};
 
 type CompareSelection = { kind: ComponentKind | null; ids: string[] };
 
@@ -435,7 +493,7 @@ const formatPowerDifference = (first: ComponentOption, second: ComponentOption, 
   };
 };
 
-function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerPageProps) {
+function PickerPage({ selected, rozetkaPrices, rozetkaStatus, onChange, onContinue, onBack, onReset }: PickerPageProps) {
   const [search, setSearch] = useState<string>('');
   const [socket, setSocket] = useState<string>('all');
   const [brand, setBrand] = useState<string>('all');
@@ -506,7 +564,7 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
         <label className="compatibility-toggle"><input type="checkbox" checked={compatibleOnly} onChange={(event) => setCompatibleOnly(event.target.checked)} /><span>Лише сумісні з обраною деталлю</span></label>
       </div>
       <div className="content-width component-grid">
-        {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} onChange={onChange} compareIds={compareSelection.ids} onToggleCompare={toggleCompare} />)}
+        {visibleKinds.map((kind: ComponentKind) => <ComponentCard key={kind} kind={kind} selectedId={selected[kind]} choices={filteredOptions(kind)} rozetkaPrices={rozetkaPrices} rozetkaStatus={rozetkaStatus} onChange={onChange} compareIds={compareSelection.ids} onToggleCompare={toggleCompare} />)}
         {visibleKinds.length === 0 && <div className="empty-filter">За цими фільтрами комплектуючих не знайдено. Спробуйте змінити запит.</div>}
       </div>
       {compareMessage && <div className="content-width compare-message" role="alert">{compareMessage}</div>}
@@ -544,9 +602,20 @@ function PickerPage({ selected, onChange, onContinue, onBack, onReset }: PickerP
   );
 }
 
-type ComponentCardProps = { kind: ComponentKind; selectedId: string; choices: ComponentOption[]; onChange: (kind: ComponentKind, id: string) => void; compareIds: string[]; onToggleCompare: (kind: ComponentKind, id: string) => void };
-function ComponentCard({ kind, selectedId, choices, onChange, compareIds, onToggleCompare }: ComponentCardProps) {
+type ComponentCardProps = {
+  kind: ComponentKind;
+  selectedId: string;
+  choices: ComponentOption[];
+  rozetkaPrices: Record<string, RozetkaPrice>;
+  rozetkaStatus: RozetkaPriceResult;
+  onChange: (kind: ComponentKind, id: string) => void;
+  compareIds: string[];
+  onToggleCompare: (kind: ComponentKind, id: string) => void;
+};
+function ComponentCard({ kind, selectedId, choices, rozetkaPrices, rozetkaStatus, onChange, compareIds, onToggleCompare }: ComponentCardProps) {
   const option = choices.find((choice) => choice.id === selectedId) ?? choices[0] ?? getComponent(kind, selectedId);
+  const liveOption = rozetkaPrices[`${kind}:${option.id}`];
+  const displayOption = liveOption ? { ...option, price: liveOption.value } : option;
   const icon = kind === 'cpu' ? <Cpu size={20} /> : kind === 'gpu' ? <Monitor size={20} /> : <CircuitBoard size={20} />;
   const actionLabel = kind === 'motherboard' ? 'плату' : kind === 'cpu' ? 'CPU' : 'GPU';
   return (
@@ -555,9 +624,15 @@ function ComponentCard({ kind, selectedId, choices, onChange, compareIds, onTogg
       <label className="compare-check"><input type="checkbox" checked={compareIds.includes(option.id)} onChange={() => onToggleCompare(kind, option.id)} /> Додати до порівняння</label>
       <span className="component-type">{kind === 'motherboard' ? 'ПЛАТА' : kind.toUpperCase()}</span>
       <h2>{componentLabels[kind]}</h2>
-      <strong className="component-name">{option.shortName}</strong>
-      <span className="component-detail">{option.detail}</span>
-      <div className="component-card-bottom"><strong className="component-price">{formatPrice(option.price)}</strong><label className="change-select"><select aria-label={`Змінити ${componentLabels[kind]}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`Змінити ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label></div>
+      <strong className="component-name">{displayOption.shortName}</strong>
+      <span className="component-detail">{displayOption.detail}</span>
+      <div className="component-card-bottom">
+        <div className="component-price-block">
+          <strong className="component-price">{formatPrice(displayOption.price)}</strong>
+          <small className="price-update">{formatPriceUpdate(liveOption, rozetkaStatus)}</small>
+        </div>
+        <label className="change-select"><select aria-label={`Змінити ${componentLabels[kind]}`} value={option.id} onChange={(event) => onChange(kind, event.target.value)}>{choices.map((choice: ComponentOption) => <option key={choice.id} value={choice.id}>{`Змінити ${actionLabel}: ${choice.shortName}`}</option>)}</select><ChevronDown size={16} /></label>
+      </div>
     </article>
   );
 }
